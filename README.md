@@ -32,6 +32,12 @@ Mission evidence and remaining work are tracked in
 [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md). The full twenty-fixture
 evaluation targets remain unmeasured until M4.
 
+The bounded GPT-5.6 integration is also implemented behind an explicit local
+opt-in. It accepts synthetic pasted text, PDF, JPEG, and PNG input through a
+guarded server route, uses strict Structured Outputs, caches unchanged content
+for the active session, and fails closed on partial or unverifiable output. No
+live call has been made; the deliberately authorized M2 smoke remains pending.
+
 ## Local setup
 
 Requirements: Node.js 24.12.0 and npm 11.6.2.
@@ -55,6 +61,15 @@ npm run ci
 This runs formatting, linting, strict TypeScript checks, unit tests, and a
 production build without an OpenAI key or paid model call.
 
+## Optional live integration
+
+Live extraction is not needed for the demonstration and remains off by default.
+For a separately authorized synthetic smoke case, copy `.env.example` to a local
+`.env.local`, set `TERMS_TRAIL_LIVE_AI=1`, supply a local key, retain a strict
+call or spend cap, and submit multipart data to `POST /api/live-extract`. The
+route rejects real, unsupported, oversized, or over-page-limit material before
+transport. It is unavailable in CI even if a secret is accidentally present.
+
 ## Architecture
 
 ```text
@@ -65,6 +80,16 @@ synthetic source
   → Evidence Coverage + hard gates
   → resolvable findings
   → deterministic, never-sent clarification draft
+```
+
+The parallel live path replaces only the committed mock extraction step:
+
+```text
+bounded synthetic source
+  → SHA-256 session cache lookup
+  → GPT-5.6 Responses API + strict Structured Outputs (explicit opt-in only)
+  → canonical schema + evidence-reference validation
+  → the same deterministic TypeScript trail
 ```
 
 The unit suite covers the required structured types, currency parsing, discount

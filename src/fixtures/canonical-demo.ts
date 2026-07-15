@@ -23,7 +23,7 @@ export interface CanonicalDemo {
 export async function buildCanonicalDemo(): Promise<CanonicalDemo> {
   const provider = new MockExtractionProvider(canonicalExtractions);
   const extractions = await Promise.all(
-    canonicalSources.map((source) => provider.extract(source)),
+    canonicalSources.map((source) => provider.extract({ source })),
   );
   const snapshot = reconcileDeal(canonicalDeal, canonicalSources, extractions);
   return {

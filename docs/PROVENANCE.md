@@ -16,3 +16,15 @@ and amounts are fictional and synthetic.
 
 Dependency provenance is recorded in `package.json` and the committed npm
 lockfile. No open-source license is added without the owner's instruction.
+
+The live adapter follows the official OpenAI documentation for the Responses
+API, Structured Outputs, file inputs, image inputs, and the GPT-5.6 model
+family:
+
+- <https://developers.openai.com/api/docs/guides/structured-outputs>
+- <https://developers.openai.com/api/docs/guides/file-inputs>
+- <https://developers.openai.com/api/docs/guides/images-vision>
+- <https://developers.openai.com/api/docs/models/gpt-5.6-sol>
+
+`pdfjs-dist` is used only to count and validate PDF pages before a request; it
+does not extract claims or replace the evidence model.
