@@ -1,0 +1,114 @@
+{
+  "captureVersion": "submission-gallery-v1",
+  "generatedBy": "npm run capture:submission",
+  "generatedFrom": "fresh production build",
+  "syntheticOnly": true,
+  "liveRouteRequests": 0,
+  "sourceFingerprint": {
+    "algorithm": "sha256",
+    "value": "4c1e15b8d7a49d0a50b575ec7428dd8db190d422f5f28f166c5e6f443c475c3e",
+    "files": [
+      "package-lock.json",
+      "package.json",
+      "public/evaluation-results.json",
+      "scripts/capture-submission.ts",
+      "scripts/submission-fingerprint.ts",
+      "src/app/api/live-extract/route.test.ts",
+      "src/app/api/live-extract/route.ts",
+      "src/app/globals.css",
+      "src/app/icon.svg",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/components/trail-workspace.tsx",
+      "src/domain/clarification.test.ts",
+      "src/domain/clarification.ts",
+      "src/domain/currency.test.ts",
+      "src/domain/currency.ts",
+      "src/domain/evidence.ts",
+      "src/domain/reconcile.test.ts",
+      "src/domain/reconcile.ts",
+      "src/domain/revision.test.ts",
+      "src/domain/revision.ts",
+      "src/domain/schema.test.ts",
+      "src/domain/schema.ts",
+      "src/evaluation/fixtures.ts",
+      "src/evaluation/runner.test.ts",
+      "src/evaluation/runner.ts",
+      "src/fixtures/canonical-demo.ts",
+      "src/fixtures/canonical-response.ts",
+      "src/fixtures/canonical.ts",
+      "src/lib/project.test.ts",
+      "src/lib/project.ts",
+      "src/lib/submission-fingerprint.test.ts",
+      "src/live/cache.ts",
+      "src/live/config.test.ts",
+      "src/live/config.ts",
+      "src/live/errors.ts",
+      "src/live/evidence.ts",
+      "src/live/model-schema.test.ts",
+      "src/live/model-schema.ts",
+      "src/live/openai-transport.ts",
+      "src/live/prompt.ts",
+      "src/live/run-log.ts",
+      "src/live/source.test.ts",
+      "src/live/source.ts",
+      "src/live/types.ts",
+      "src/providers/extraction-provider.ts",
+      "src/providers/mock-provider.test.ts",
+      "src/providers/mock-provider.ts",
+      "src/providers/openai-provider.test.ts",
+      "src/providers/openai-provider.ts"
+    ]
+  },
+  "assets": [
+    {
+      "filename": "01-landing.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 267102,
+      "sha256": "bacd3eee13714e1060c5822381805501899d0d7476b77361654b7a7eb008eb5e"
+    },
+    {
+      "filename": "02-initial-trail.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 153465,
+      "sha256": "875602a1bc60d1d1fa8352a388b5ad58fcb65fbd257d232e75df8fde69d9607f"
+    },
+    {
+      "filename": "03-source-evidence.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 132122,
+      "sha256": "4a8d233a1f0aa1f782f61ab8afc7b1529bc029bb55b1217a8bbdacf12953015e"
+    },
+    {
+      "filename": "04-revised-trail.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 156043,
+      "sha256": "830340aed1fe8e1734f10a2d0459ed0a7e0c70e1c3ed6c785a2323d2cf68c7d5"
+    },
+    {
+      "filename": "05-evaluation.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 171710,
+      "sha256": "c46888e433312da4807f318709c27684bcff3ecbf377f733a66c6bcec3f60218"
+    },
+    {
+      "filename": "06-mobile-sample.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 44739,
+      "sha256": "e4a401683e5aabe9e97e173b56e51a33c76dc167b4042ce9a182288132560b37"
+    },
+    {
+      "filename": "07-mobile-evaluation.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 37521,
+      "sha256": "36f293609a5e5b05fe47077264535e8379d41527cc92c29f3b24884dfc371e57"
+    }
+  ]
+}

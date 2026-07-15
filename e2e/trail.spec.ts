@@ -28,6 +28,36 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   });
 
   await page.goto("/");
+  for (const asset of [
+    "/submission/01-landing.png",
+    "/submission/02-initial-trail.png",
+    "/submission/03-source-evidence.png",
+    "/submission/04-revised-trail.png",
+    "/submission/05-evaluation.png",
+    "/submission/06-mobile-sample.png",
+    "/submission/07-mobile-evaluation.png",
+  ]) {
+    const response = await page.request.get(new URL(asset, page.url()).href);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  }
+  const evaluationReportResponse = await page.request.get(
+    new URL("/evaluation-results.json", page.url()).href,
+  );
+  expect(evaluationReportResponse.ok()).toBe(true);
+  expect(await evaluationReportResponse.json()).toMatchObject({
+    fixtureCount: 20,
+    liveCalls: 0,
+  });
+  const submissionManifestResponse = await page.request.get(
+    new URL("/submission/manifest.json", page.url()).href,
+  );
+  expect(submissionManifestResponse.ok()).toBe(true);
+  expect(await submissionManifestResponse.json()).toMatchObject({
+    captureVersion: "submission-gallery-v1",
+    syntheticOnly: true,
+    liveRouteRequests: 0,
+  });
   await expectNoSeriousAccessibilityViolations(page);
   await page.getByRole("button", { name: "Open the Ridgeway sample" }).click();
 

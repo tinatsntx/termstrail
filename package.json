@@ -23,8 +23,10 @@
     "eval": "tsx scripts/evaluate.ts",
     "eval:write": "tsx scripts/evaluate.ts --write",
     "eval:check": "tsx scripts/evaluate.ts --check",
+    "capture:submission": "npm run build && tsx scripts/capture-submission.ts",
+    "submission:check": "tsx scripts/check-submission.ts",
     "test:e2e": "playwright test",
-    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run eval:check && npm test && npm run build && npm run test:e2e"
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run eval:check && npm run submission:check && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "next": "16.2.10",

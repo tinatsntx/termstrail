@@ -41,8 +41,8 @@ $0 unexplained
 
 The revision separates resolved, new, changed, and still-unresolved findings. It
 documents the
-$2,220 as a service contract without presenting it as
-acceptable, records the $599-to-$629
+$2,220 as a service contract without presenting it as acceptable,
+records the $599-to-$629
 payment change, and asks only for the APR and service-contract optionality that
 remain absent.
 
@@ -61,7 +61,19 @@ The bounded GPT-5.6 integration is also implemented behind an explicit local
 opt-in. It accepts synthetic pasted text, PDF, JPEG, and PNG input through a
 guarded server route, uses strict Structured Outputs, caches unchanged content
 for the active session, and fails closed on partial or unverifiable output. No
-live call has been made; the deliberately authorized M2 smoke remains pending.
+live call has been made; the separately authorized synthetic smoke remains
+pending.
+
+## Product gallery
+
+![Initial TermsTrail evidence trail](public/submission/02-initial-trail.png)
+
+![TermsTrail revision after the fictional dealer response](public/submission/04-revised-trail.png)
+
+![TermsTrail measured evaluation drawer](public/submission/05-evaluation.png)
+
+All seven production-build screenshots, captions, dimensions, and alt text are
+listed in [`docs/ASSET_MANIFEST.md`](docs/ASSET_MANIFEST.md).
 
 ## Local setup
 
@@ -83,10 +95,10 @@ Choose **Open the Ridgeway sample** to run the canonical evidence trail.
 npm run ci
 ```
 
-This runs formatting, linting, strict TypeScript checks, unit tests, a freshness
-check of the committed evaluation report, production build, and the critical
-Chromium workflow—including critical/serious Axe checks—without an OpenAI key or
-paid model call. Install the local browser runtime once with
+This runs formatting, linting, strict TypeScript checks, unit tests, freshness
+checks for the committed evaluation and submission package, a production build,
+and the critical Chromium workflow—including critical/serious Axe checks—without
+an OpenAI key or paid model call. Install the local browser runtime once with
 `npx playwright install chromium` if needed.
 
 Run or inspect the deterministic evaluation independently:
@@ -94,6 +106,13 @@ Run or inspect the deterministic evaluation independently:
 ```bash
 npm run eval
 npm run eval:check
+```
+
+Refresh and validate the production-build gallery:
+
+```bash
+npm run capture:submission
+npm run submission:check
 ```
 
 ## Optional live integration
@@ -107,27 +126,39 @@ transport. It is unavailable in CI even if a secret is accidentally present.
 
 ## Architecture
 
-```text
-synthetic source
-  → committed mock extraction
-  → strict Zod validation
-  → integer-cent reconciliation
-  → Evidence Coverage + hard gates
-  → resolvable findings
-  → deterministic, never-sent clarification draft
-  → later response + preserved prior evidence
-  → deterministic revision diff + revised clarification
+```mermaid
+flowchart LR
+  SOURCE["Synthetic source"] --> PROVIDER{"Extraction provider"}
+  PROVIDER -->|"offline demo and CI"| MOCK["Committed mock output"]
+  PROVIDER -->|"explicit opt-in only"| CACHE["Source-hash cache"]
+  CACHE --> LIVE["GPT-5.6 Responses API"]
+  MOCK --> SCHEMA["Strict schemas"]
+  LIVE --> SCHEMA
+  SCHEMA --> EVIDENCE["Evidence-reference validation"]
+  EVIDENCE --> MATH["Integer-cent reconciliation"]
+  MATH --> COVERAGE["Evidence Coverage and hard gates"]
+  COVERAGE --> FINDINGS["Evidence-linked findings"]
+  FINDINGS --> DRAFT["Never-sent clarification"]
+  FINDINGS --> REVISION["Response revision diff"]
 ```
 
-The parallel live path replaces only the committed mock extraction step:
+The interpretation boundary can describe a source; it cannot decide the
+arithmetic, status, or buyer action. Deterministic TypeScript owns currency,
+coverage, hard gates, evidence validation, revision comparison, and final draft
+assembly. The detailed trust and runtime diagram is in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-```text
-bounded synthetic source
-  → SHA-256 session cache lookup
-  → GPT-5.6 Responses API + strict Structured Outputs (explicit opt-in only)
-  → canonical schema + evidence-reference validation
-  → the same deterministic TypeScript trail
-```
+## Codex and GPT-5.6
+
+Codex is the primary engineering environment used to create the standalone
+repository, implement and review each user workflow, run deterministic checks,
+correct CI-specific failures, and prepare the private release candidate. No
+GitHub Code Review was triggered.
+
+GPT-5.6 is integrated only as an optional source interpreter through the
+Responses API and strict Structured Outputs. It is not used for arithmetic,
+Evidence Coverage, status, synthetic copy, or CI. The judge demonstration and
+reported evaluation remain fully offline; live calls made to date: **0**.
 
 The test suite covers the required structured types, currency parsing, discount
 signs, itemized sums, exact initial and revised results, twenty-fixture measured
@@ -136,6 +167,19 @@ prior evidence, revision bucketing, provider-call reuse, live-path failure
 behavior, accessibility, loading state, and the complete browser workflow. The
 Evaluation drawer also traps keyboard focus while open, closes with Escape, and
 returns focus to its trigger.
+
+## Submission materials
+
+- [Devpost-ready story and submission fields](docs/SUBMISSION_PACKAGE.md)
+- [ChatGPT Site explainer content](docs/CHATGPT_SITE_CONTENT.md)
+- [Three-minute narrated script and capture checklist](docs/VIDEO_SCRIPT.md)
+- [Measured evaluation report](docs/EVALUATION.md)
+- [Verified gallery manifest](docs/ASSET_MANIFEST.md)
+- [Release and protected-action checklist](docs/SUBMISSION_CHECKLIST.md)
+
+The app, assets, and copy are prepared privately. Public deployment, repository
+visibility changes, ChatGPT Site publication, video upload, an authorized live
+smoke, and the primary Codex `/feedback` ID remain explicit protected gates.
 
 ## Repository boundaries
 
