@@ -8,6 +8,11 @@ Mock mode uses committed, schema-valid extraction fixtures. It requires no key,
 powers the synthetic demo, and is the only provider used in automated tests and
 CI.
 
+The committed V1 data contract validates `SourceExtraction`, `EvidenceClaim`,
+`DealSnapshot`, `Finding`, `TrailRevision`, and `ClarificationDraft`.
+Missing-information findings cannot carry positive evidence; they instead record
+the sources searched and any related triggering claim.
+
 ## Explicit live mode
 
 Live GPT-5.6 extraction is available only when `TERMS_TRAIL_LIVE_AI=1`, an API

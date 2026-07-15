@@ -1,0 +1,468 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import { formatCurrency } from "@/domain/currency";
+import type { EvidenceLink, Finding } from "@/domain/schema";
+import type { CanonicalDemo } from "@/fixtures/canonical-demo";
+
+const STATUS_LABELS = {
+  not_comparable_yet: "Not comparable yet",
+  review_required: "Review required",
+  comparable_as_documented: "Comparable as documented",
+} as const;
+
+function linksForFinding(finding: Finding): EvidenceLink[] {
+  return finding.evidence.length > 0
+    ? finding.evidence
+    : finding.triggerEvidence;
+}
+
+function displaySignedCurrency(amountCents: number): string {
+  if (amountCents === 0) return "$0";
+  return amountCents < 0
+    ? `−${formatCurrency(Math.abs(amountCents))}`
+    : formatCurrency(amountCents);
+}
+
+export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
+  const [launched, setLaunched] = useState(false);
+  const [selectedFindingId, setSelectedFindingId] = useState(
+    "finding-unexplained-total",
+  );
+  const [selectedSourceId, setSelectedSourceId] = useState(
+    "source-demo-worksheet",
+  );
+  const [selectedLink, setSelectedLink] = useState<EvidenceLink | null>(
+    () =>
+      demo.snapshot.findings
+        .find((finding) => finding.id === "finding-unexplained-total")
+        ?.evidence.at(-1) ?? null,
+  );
+  const [copied, setCopied] = useState(false);
+
+  const selectedFinding =
+    demo.snapshot.findings.find(
+      (finding) => finding.id === selectedFindingId,
+    ) ?? demo.snapshot.findings[0];
+  const selectedSource =
+    demo.sources.find((source) => source.id === selectedSourceId) ??
+    demo.sources[0];
+  const sourceLines = useMemo(
+    () => selectedSource.content.split("\n"),
+    [selectedSource],
+  );
+
+  function selectFinding(finding: Finding) {
+    setSelectedFindingId(finding.id);
+    const firstLink = linksForFinding(finding)[0];
+    if (firstLink) {
+      setSelectedSourceId(firstLink.sourceId);
+      setSelectedLink(firstLink);
+    } else {
+      setSelectedLink(null);
+    }
+  }
+
+  function selectEvidenceLink(link: EvidenceLink) {
+    setSelectedSourceId(link.sourceId);
+    setSelectedLink(link);
+  }
+
+  async function copyDraft() {
+    await navigator.clipboard.writeText(demo.clarificationDraft.message);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  if (!launched) {
+    return (
+      <main className="landing-shell">
+        <nav className="landing-nav" aria-label="TermsTrail">
+          <a className="brand" href="#top" aria-label="TermsTrail home">
+            Terms<span>Trail</span>
+          </a>
+          <span className="mode-pill">
+            <span aria-hidden="true" /> Offline synthetic mode
+          </span>
+        </nav>
+
+        <section className="landing-hero" id="top" aria-labelledby="page-title">
+          <div className="landing-copy">
+            <p className="eyebrow">
+              Evidence-linked vehicle quote verification
+            </p>
+            <h1 id="page-title">
+              See what the deal says—and what it does not.
+            </h1>
+            <p className="lead">
+              TermsTrail follows each material number back to a supplied source,
+              recalculates the written quote, and prepares the next precise
+              question without acting for the buyer.
+            </p>
+            <button
+              className="launch-button"
+              type="button"
+              onClick={() => setLaunched(true)}
+            >
+              <span>Open the Ridgeway sample</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <p className="launch-note">
+              No login · No upload · No API key · Fictional data only
+            </p>
+          </div>
+
+          <aside
+            className="promise-card"
+            aria-label="TermsTrail product contract"
+          >
+            <div className="promise-kicker">The product contract</div>
+            <blockquote>
+              “No guesses. Every material finding points back to its source.”
+            </blockquote>
+            <ol>
+              <li>
+                <span>01</span>
+                AI interprets source material
+              </li>
+              <li>
+                <span>02</span>
+                Deterministic code calculates
+              </li>
+              <li>
+                <span>03</span>
+                The buyer decides what to do next
+              </li>
+            </ol>
+          </aside>
+        </section>
+
+        <footer className="landing-footer">
+          <span>OpenAI Build Week · Apps for Your Life</span>
+          <span>Ridgeway Motors and Meridian LX are fictional.</span>
+        </footer>
+      </main>
+    );
+  }
+
+  const { snapshot } = demo;
+  const unexplained = Math.abs(snapshot.calculation.unexplainedCents ?? 0);
+
+  return (
+    <main className="app-shell">
+      <header className="app-header">
+        <div>
+          <button
+            className="brand brand-button"
+            type="button"
+            onClick={() => setLaunched(false)}
+          >
+            Terms<span>Trail</span>
+          </button>
+          <span className="case-reference">{snapshot.reference}</span>
+        </div>
+        <div className="header-meta">
+          <span className="synthetic-badge">Synthetic demonstration</span>
+          <span className="mode-pill compact">
+            <span aria-hidden="true" /> Mock provider
+          </span>
+        </div>
+      </header>
+
+      <section className="case-banner" aria-labelledby="case-title">
+        <div>
+          <p className="eyebrow">Initial quote review</p>
+          <h1 id="case-title">{snapshot.vehicle}</h1>
+          <p>
+            {snapshot.dealer} · Prepared for {snapshot.buyer}
+          </p>
+        </div>
+        <div className="trail-legend" aria-label="Evidence trail legend">
+          <span>3 sources</span>
+          <span>{snapshot.evidenceClaims.length} claims</span>
+          <span>Deterministic result</span>
+        </div>
+      </section>
+
+      <div className="workspace-grid">
+        <aside className="panel sources-panel" aria-labelledby="sources-title">
+          <div className="panel-heading">
+            <div>
+              <span className="panel-index">01</span>
+              <h2 id="sources-title">Sources</h2>
+            </div>
+            <span>{demo.sources.length}</span>
+          </div>
+
+          <div
+            className="source-tabs"
+            role="list"
+            aria-label="Synthetic sources"
+          >
+            {demo.sources.map((source) => (
+              <button
+                className={
+                  source.id === selectedSource.id
+                    ? "source-tab selected"
+                    : "source-tab"
+                }
+                key={source.id}
+                type="button"
+                onClick={() => {
+                  setSelectedSourceId(source.id);
+                  setSelectedLink(null);
+                }}
+                aria-pressed={source.id === selectedSource.id}
+              >
+                <span className={`file-icon ${source.kind}`}>
+                  {source.kind.slice(0, 3)}
+                </span>
+                <span>
+                  <strong>{source.name}</strong>
+                  <small>{source.locatorLabel}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="source-preview" aria-live="polite">
+            <div className="preview-toolbar">
+              <span>{selectedSource.locatorLabel}</span>
+              <span>Fictional</span>
+            </div>
+            <div className="document-page">
+              {sourceLines.map((line, index) => {
+                const selected =
+                  selectedLink?.sourceId === selectedSource.id &&
+                  line === selectedLink.excerpt;
+                return (
+                  <div
+                    className={selected ? "source-line active" : "source-line"}
+                    key={`${line}-${index}`}
+                  >
+                    <span className="line-number">{index + 1}</span>
+                    <span>{selected ? <mark>{line}</mark> : line}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {selectedLink?.sourceId === selectedSource.id ? (
+            <div className="source-focus">
+              <span>
+                {selectedFinding.category === "missing"
+                  ? "Related source"
+                  : "Evidence"}
+              </span>
+              <strong>{selectedLink.locator.label}</strong>
+              {selectedFinding.category === "missing" ? (
+                <small>
+                  This excerpt triggers the check; it is not positive evidence
+                  for the absent term.
+                </small>
+              ) : null}
+            </div>
+          ) : null}
+        </aside>
+
+        <section className="panel trail-panel" aria-labelledby="trail-title">
+          <div className="panel-heading">
+            <div>
+              <span className="panel-index">02</span>
+              <h2 id="trail-title">Evidence trail</h2>
+            </div>
+            <span>Initial</span>
+          </div>
+
+          <section
+            className="calculation-card"
+            aria-labelledby="calculation-title"
+          >
+            <div className="section-label" id="calculation-title">
+              Supported calculation
+            </div>
+            <div className="calculation-lines">
+              {snapshot.calculation.components.map((component) => (
+                <div key={component.claimId}>
+                  <span>{component.label}</span>
+                  <strong>
+                    {displaySignedCurrency(component.signedAmountCents)}
+                  </strong>
+                </div>
+              ))}
+              <div className="calculation-total">
+                <span>Calculated from supported items</span>
+                <strong>
+                  {formatCurrency(snapshot.calculation.calculatedTotalCents)}
+                </strong>
+              </div>
+              <div>
+                <span>Stated out-the-door total</span>
+                <strong>
+                  {snapshot.calculation.statedTotalCents === null
+                    ? "Not stated"
+                    : formatCurrency(snapshot.calculation.statedTotalCents)}
+                </strong>
+              </div>
+              <div className="calculation-gap">
+                <span>Unexplained difference</span>
+                <strong>{formatCurrency(unexplained)}</strong>
+              </div>
+            </div>
+            <p>
+              Tax is displayed as documented; TermsTrail does not independently
+              calculate a tax rate.
+            </p>
+          </section>
+
+          <section
+            className="findings-section"
+            aria-labelledby="findings-title"
+          >
+            <div className="section-heading-row">
+              <h3 id="findings-title">Material findings</h3>
+              <span>Select one to follow its source</span>
+            </div>
+            <div className="finding-list">
+              {snapshot.findings
+                .filter(
+                  (finding) => finding.id !== "finding-documented-vehicle",
+                )
+                .map((finding) => (
+                  <button
+                    className={
+                      finding.id === selectedFinding.id
+                        ? "finding-row selected"
+                        : "finding-row"
+                    }
+                    key={finding.id}
+                    type="button"
+                    onClick={() => selectFinding(finding)}
+                    aria-pressed={finding.id === selectedFinding.id}
+                  >
+                    <span
+                      className={`category-dot ${finding.category}`}
+                      aria-hidden="true"
+                    />
+                    <span className="finding-copy">
+                      <small>{finding.category}</small>
+                      <strong>{finding.title}</strong>
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                ))}
+            </div>
+          </section>
+        </section>
+
+        <aside className="panel result-panel" aria-labelledby="result-title">
+          <div className="panel-heading">
+            <div>
+              <span className="panel-index">03</span>
+              <h2 id="result-title">Current state</h2>
+            </div>
+            <span>Rule-based</span>
+          </div>
+
+          <section className="result-summary" aria-label="Canonical result">
+            <span className="status-chip">
+              {STATUS_LABELS[snapshot.status]}
+            </span>
+            <div className="coverage-number">
+              <strong>{snapshot.coverage.score}%</strong>
+              <span>Evidence Coverage</span>
+            </div>
+            <div className="summary-metrics">
+              <div>
+                <strong>{formatCurrency(unexplained)}</strong>
+                <span>unexplained</span>
+              </div>
+              <div>
+                <strong>{snapshot.unresolvedConditionCount}</strong>
+                <span>unresolved conditions</span>
+              </div>
+            </div>
+            <p>{snapshot.statusReason}</p>
+          </section>
+
+          <details className="coverage-details">
+            <summary>How the 82 points are earned</summary>
+            <div className="coverage-list">
+              {snapshot.coverage.areas.map((area) => (
+                <div key={area.key}>
+                  <div>
+                    <span>{area.label}</span>
+                    <strong>
+                      {area.awarded}/{area.weight}
+                    </strong>
+                  </div>
+                  <span className="coverage-track">
+                    <span
+                      style={{
+                        width: `${(area.awarded / area.weight) * 100}%`,
+                      }}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <section className="selected-finding" aria-live="polite">
+            <div className="selected-label">
+              <span
+                className={`category-dot ${selectedFinding.category}`}
+                aria-hidden="true"
+              />
+              {selectedFinding.category}
+            </div>
+            <h3>{selectedFinding.title}</h3>
+            <p>{selectedFinding.detail}</p>
+            {selectedFinding.missingReason ? (
+              <p className="missing-note">
+                Absent after checking all {demo.sources.length} supplied
+                sources.
+              </p>
+            ) : null}
+            <div className="evidence-link-list">
+              {linksForFinding(selectedFinding).map((link) => (
+                <button
+                  key={`${selectedFinding.id}-${link.claimId}`}
+                  type="button"
+                  onClick={() => selectEvidenceLink(link)}
+                >
+                  <span>
+                    {selectedFinding.category === "missing"
+                      ? "Related claim"
+                      : "Source evidence"}
+                  </span>
+                  <strong>{link.locator.label}</strong>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="draft-card" aria-labelledby="draft-title">
+            <div className="section-heading-row">
+              <h3 id="draft-title">Next clarification</h3>
+              <span>Never sent automatically</span>
+            </div>
+            <pre>{demo.clarificationDraft.message}</pre>
+            <button className="copy-button" type="button" onClick={copyDraft}>
+              {copied ? "Copied" : "Copy clarification request"}
+            </button>
+          </section>
+        </aside>
+      </div>
+
+      <footer className="app-footer">
+        <span>AI interprets. Code calculates. The buyer decides.</span>
+        <span>
+          TermsTrail does not provide legal, financial, lending, tax, or
+          contract advice.
+        </span>
+      </footer>
+    </main>
+  );
+}

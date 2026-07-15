@@ -12,9 +12,25 @@ decides.**
 
 ## Current build status
 
-The reproducible application baseline is complete. Product capabilities are
-tracked honestly in [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md); evaluation
-targets remain unmeasured until the corresponding suite is run.
+The no-login offline vertical slice is runnable. One click opens the fictional
+Ridgeway Motors case, where committed mock extractions feed schema validation
+and deterministic TypeScript. The result is derived—not display-only:
+
+```text
+REVIEW REQUIRED
+82% evidence coverage
+$2,220 unexplained
+3 unresolved conditions
+```
+
+Select any material finding to open its exact source locator and excerpt.
+Missing-information findings distinguish a related triggering claim from
+positive evidence for the absent term. The app also assembles a copyable
+clarification request that is never sent automatically.
+
+Mission evidence and remaining work are tracked in
+[`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md). The full twenty-fixture
+evaluation targets remain unmeasured until M4.
 
 ## Local setup
 
@@ -28,6 +44,8 @@ npm run dev
 Open `http://localhost:3000`. No account or API key is required. Live AI is
 disabled by default.
 
+Choose **Open the Ridgeway sample** to run the canonical evidence trail.
+
 ## Offline quality gate
 
 ```bash
@@ -36,6 +54,22 @@ npm run ci
 
 This runs formatting, linting, strict TypeScript checks, unit tests, and a
 production build without an OpenAI key or paid model call.
+
+## Architecture
+
+```text
+synthetic source
+  → committed mock extraction
+  → strict Zod validation
+  → integer-cent reconciliation
+  → Evidence Coverage + hard gates
+  → resolvable findings
+  → deterministic, never-sent clarification draft
+```
+
+The unit suite covers the required structured types, currency parsing, discount
+signs, itemized sums, the exact canonical score and status, source-reference
+resolution, missing-evidence semantics, and mock-provider failure behavior.
 
 ## Repository boundaries
 
