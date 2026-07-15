@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Next.js and test outputs
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local TermsTrail caches and transient input
+.termstrail/
+uploads/
+
+# Codex workspace-only folders
+outputs/
+work/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# TypeScript
+*.tsbuildinfo

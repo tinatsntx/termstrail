@@ -1,0 +1,32 @@
+name: Offline CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "1"
+      TERMS_TRAIL_LIVE_AI: "0"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Use pinned Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run offline quality gate
+        run: npm run ci

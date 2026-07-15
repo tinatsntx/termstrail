@@ -1,0 +1,5 @@
+* text=auto
+
+# Preserve the supplied product source of truth, including Markdown hard breaks.
+MASTER_GOAL_PROMPT.md text eol=lf
+vision.md text eol=lf whitespace=-blank-at-eol
