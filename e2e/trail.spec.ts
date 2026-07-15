@@ -45,6 +45,10 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   await expect(
     page.evaluate(() => navigator.clipboard.readText()),
   ).resolves.toContain("$2,220 difference");
+  await expect(page.getByLabel("Clarification draft")).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
 
   await page
     .getByRole("button", { name: "Add fictional dealer response" })

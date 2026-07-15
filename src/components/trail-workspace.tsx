@@ -622,7 +622,9 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
               <h3 id="draft-title">Next clarification</h3>
               <span>Never sent automatically</span>
             </div>
-            <pre>{clarificationDraft.message}</pre>
+            <pre tabIndex={0} aria-label="Clarification draft">
+              {clarificationDraft.message}
+            </pre>
             <button className="copy-button" type="button" onClick={copyDraft}>
               {copied ? "Copied" : "Copy clarification request"}
             </button>
