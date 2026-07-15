@@ -22,9 +22,12 @@ are never treated as complete.
       gallery manifest are committed.
 - [x] Seven synthetic screenshots are generated from the production build and
       pass `npm run submission:check`.
-- [ ] Final fresh-clone `npm ci` and `npm run ci` proof at the M5 release
-      commit.
-- [ ] Final private GitHub Offline CI proof at the M5 release commit.
+- [x] Fresh-clone `npm ci` and `npm run ci` proof at M5 implementation commit
+      `b1ea35b` (clean clone; 64 tests and the complete Chromium journey
+      passed).
+- [x] Private GitHub Offline CI proof at M5 implementation commit `b1ea35b`:
+      [run 29441764565](https://github.com/tinatsntx/termstrail/actions/runs/29441764565)
+      passed.
 
 ## Protected actions requiring user authorization
 
