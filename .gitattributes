@@ -1,4 +1,4 @@
-* text=auto
+* text=auto eol=lf
 
 # Preserve the supplied product source of truth, including Markdown hard breaks.
 MASTER_GOAL_PROMPT.md text eol=lf
