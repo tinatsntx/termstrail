@@ -43,6 +43,12 @@ the judge-facing app exposes the same report in its Evaluation drawer. CI
 regenerates the report in memory and fails if the committed artifact is stale.
 Offline evaluation never contacts an external service.
 
+The same drawer includes two runnable offline failure demonstrations: a
+malformed-file rejection and a provider-refusal state. They make failure
+behavior inspectable without pretending a paid model was exercised. The Chromium
+workflow activates both states and asserts that neither makes a request to
+`/api/live-extract`.
+
 Live evaluation status is `not_run_protected`: a small synthetic smoke set and
 any broader live extraction evaluation remain separately authorized,
 credentialed, and cost-bounded actions. No paid call is permitted in CI.

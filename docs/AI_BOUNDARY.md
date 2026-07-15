@@ -32,6 +32,14 @@ bytes. A normal interface refresh or later-source addition therefore does not
 reprocess unchanged content while the session remains active. The cache is not a
 persistent database and resets with the server process.
 
+Simultaneous identical cache misses share one in-flight provider request. A
+different concurrent request reserves its conservative worst-case cost before
+transport, so parallel work cannot race past the configured spend cap. A result
+is reusable only after both the structured payload and its successful terminal
+run-log entry are secured; if logging fails after transport, that cache key is
+poisoned for the process and the request fails closed instead of silently
+reusing an unaudited result.
+
 Each actual live attempt writes start and terminal metadata to the ignored local
 `.termstrail/live-runs.jsonl` file. The log contains hashes, versions, purpose,
 outcome, response ID, and reported usage—never a key, source bytes, excerpts, or
@@ -48,6 +56,11 @@ raw provider output.
 The guarded Node route is `POST /api/live-extract` with multipart form data. It
 stays unavailable unless the explicit local flag and key are present, and it is
 hard-disabled whenever CI is detected.
+
+The judge-facing Evaluation drawer exposes malformed-file and provider-refusal
+states through an offline simulator. These are product behavior demonstrations,
+not calls to the guarded route; the browser journey asserts zero requests to
+`/api/live-extract`.
 
 ## Deterministic responsibilities
 

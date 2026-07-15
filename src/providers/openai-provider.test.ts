@@ -19,7 +19,11 @@ import {
   type LiveModelExtraction,
 } from "../live/model-schema";
 import type { ResponsesTransport } from "../live/openai-transport";
-import { MemoryLiveRunLog } from "../live/run-log";
+import {
+  MemoryLiveRunLog,
+  type LiveRunLog,
+  type LiveRunRecord,
+} from "../live/run-log";
 import type { LiveTransportResponse } from "../live/types";
 import {
   estimateLiveUsageCostUsd,
@@ -83,13 +87,25 @@ class FakeTransport implements ResponsesTransport {
   calls = 0;
   readonly requests: ResponseCreateParamsNonStreaming[] = [];
 
-  constructor(private readonly response: LiveTransportResponse) {}
+  constructor(
+    private readonly response: LiveTransportResponse,
+    private readonly beforeResponse?: () => Promise<void>,
+  ) {}
 
   async create(request: ResponseCreateParamsNonStreaming) {
     this.calls += 1;
     this.requests.push(request);
+    await this.beforeResponse?.();
     return structuredClone(this.response);
   }
+}
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
 }
 
 async function expectCode(
@@ -183,6 +199,84 @@ describe("bounded OpenAI extraction provider", () => {
       "source-demo-ad-copy",
     );
     expect(transport.calls).toBe(1);
+  });
+
+  it("coalesces simultaneous unchanged extraction into one paid transport call", async () => {
+    const responseGate = deferred();
+    const transportStarted = deferred();
+    const transport = new FakeTransport(
+      completedResponse(sourceNeutralPayload(canonicalExtractions[0])),
+      async () => {
+        transportStarted.resolve();
+        await responseGate.promise;
+      },
+    );
+    const runLog = new MemoryLiveRunLog();
+    const provider = new OpenAIExtractionProvider(
+      { ...config, maxCalls: 2 },
+      transport,
+      new MemoryLiveExtractionCache(),
+      runLog,
+    );
+
+    const firstPromise = provider.extractWithMetadata({
+      source: canonicalSources[0],
+      bytes: imageBytes,
+    });
+    await transportStarted.promise;
+    const secondPromise = provider.extractWithMetadata({
+      source: canonicalSources[0],
+      bytes: imageBytes,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(transport.calls).toBe(1);
+    responseGate.resolve();
+    const [first, second] = await Promise.all([firstPromise, secondPromise]);
+
+    expect(first).toMatchObject({ cacheHit: false, liveCallMade: true });
+    expect(second).toMatchObject({ cacheHit: true, liveCallMade: false });
+    expect(provider.getBudgetStatus().callsMade).toBe(1);
+    expect(runLog.records.map((record) => record.event)).toEqual([
+      "started",
+      "succeeded",
+    ]);
+  });
+
+  it("counts in-flight reservations when enforcing a spend cap", async () => {
+    const responseGate = deferred();
+    const transportStarted = deferred();
+    const transport = new FakeTransport(
+      completedResponse(sourceNeutralPayload(canonicalExtractions[0])),
+      async () => {
+        transportStarted.resolve();
+        await responseGate.promise;
+      },
+    );
+    const provider = new OpenAIExtractionProvider(
+      { ...config, maxCalls: 2, maxUsd: 0.13 },
+      transport,
+      new MemoryLiveExtractionCache(),
+      new MemoryLiveRunLog(),
+    );
+
+    const firstPromise = provider.extractWithMetadata({
+      source: canonicalSources[0],
+      bytes: imageBytes,
+    });
+    await transportStarted.promise;
+    await expectCode(
+      provider.extractWithMetadata({
+        source: canonicalSources[0],
+        bytes: Uint8Array.from([...imageBytes, 1]),
+      }),
+      "spend_limit",
+    );
+
+    expect(transport.calls).toBe(1);
+    responseGate.resolve();
+    await firstPromise;
+    expect(provider.getBudgetStatus().callsMade).toBe(1);
   });
 
   it("constructs a no-storage strict Responses request", async () => {
@@ -373,5 +467,54 @@ describe("bounded OpenAI extraction provider", () => {
       "cache_invalid",
     );
     expect(transport.calls).toBe(0);
+  });
+
+  it("never accepts a cached result whose success record was not written", async () => {
+    class FailingSuccessRunLog implements LiveRunLog {
+      readonly records: LiveRunRecord[] = [];
+      private writes = 0;
+
+      async append(record: LiveRunRecord) {
+        this.writes += 1;
+        if (this.writes === 2) {
+          throw new Error("synthetic log failure");
+        }
+        this.records.push(structuredClone(record));
+      }
+    }
+
+    const transport = new FakeTransport(
+      completedResponse(sourceNeutralPayload(canonicalExtractions[0])),
+    );
+    const runLog = new FailingSuccessRunLog();
+    const provider = new OpenAIExtractionProvider(
+      config,
+      transport,
+      new MemoryLiveExtractionCache(),
+      runLog,
+    );
+
+    await expect(
+      provider.extractWithMetadata({
+        source: canonicalSources[0],
+        bytes: imageBytes,
+      }),
+    ).rejects.toMatchObject({
+      code: "run_log_failed",
+      message: expect.stringContaining("will not retry automatically"),
+    });
+    await expectCode(
+      provider.extractWithMetadata({
+        source: canonicalSources[0],
+        bytes: imageBytes,
+      }),
+      "cache_invalid",
+    );
+
+    expect(transport.calls).toBe(1);
+    expect(runLog.records.map((record) => record.event)).toEqual([
+      "started",
+      "failed",
+    ]);
   });
 });

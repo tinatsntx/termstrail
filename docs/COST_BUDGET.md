@@ -24,7 +24,12 @@ tokens, $6.25 per million cache-write tokens, and $30 per million output tokens.
 Before a call, TermsTrail reserves a worst-case amount from any configured
 `TERMS_TRAIL_MAX_LIVE_USD` cap using the source type/page estimate, cache-write
 pricing, and the 3,000-token output ceiling. Reported token usage is recorded
-afterward. The stricter call cap is enforced independently.
+afterward. Reservations remain counted while different requests are in flight,
+preventing parallel requests from racing past the cap. Simultaneous identical
+requests share one provider attempt through the source-hash cache. A result is
+not eligible for later reuse unless its terminal success record was written;
+logging failure poisons that cache key and fails closed. The stricter call cap
+is enforced independently.
 
 Pricing reference: <https://developers.openai.com/api/docs/models/gpt-5.6-sol>
 

@@ -18,6 +18,16 @@ export const runtime = "nodejs";
 const MAX_MULTIPART_BYTES = LIVE_SOURCE_LIMITS.pdfBytes + 256 * 1024;
 let provider: OpenAIExtractionProvider | undefined;
 
+type LiveRouteProvider = Pick<
+  OpenAIExtractionProvider,
+  "extractWithMetadata" | "getBudgetStatus"
+>;
+
+interface LiveRouteDependencies {
+  loadConfig(): LiveAiConfig;
+  getProvider(config: LiveAiConfig): LiveRouteProvider;
+}
+
 function getProvider(config: LiveAiConfig) {
   provider ??= new OpenAIExtractionProvider(
     config,
@@ -152,59 +162,69 @@ function statusFor(code: LiveExtractionErrorCode) {
   return 422;
 }
 
-export async function POST(request: Request) {
-  try {
-    const config = loadLiveAiConfig();
-    const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (contentLength > MAX_MULTIPART_BYTES) {
-      throw new LiveExtractionError(
-        "source_too_large",
-        "The upload exceeds the maximum request size.",
-      );
-    }
-    if (
-      !request.headers.get("content-type")?.startsWith("multipart/form-data")
-    ) {
-      throw new LiveExtractionError(
-        "invalid_source",
-        "Live extraction requires multipart form data.",
-      );
-    }
+export function createLiveExtractionPostHandler(
+  dependencies: LiveRouteDependencies = {
+    loadConfig: loadLiveAiConfig,
+    getProvider,
+  },
+) {
+  return async function handleLiveExtraction(request: Request) {
+    try {
+      const config = dependencies.loadConfig();
+      const contentLength = Number(request.headers.get("content-length") ?? 0);
+      if (contentLength > MAX_MULTIPART_BYTES) {
+        throw new LiveExtractionError(
+          "source_too_large",
+          "The upload exceeds the maximum request size.",
+        );
+      }
+      if (
+        !request.headers.get("content-type")?.startsWith("multipart/form-data")
+      ) {
+        throw new LiveExtractionError(
+          "invalid_source",
+          "Live extraction requires multipart form data.",
+        );
+      }
 
-    const form = await request.formData();
-    const outcome = await getProvider(config).extractWithMetadata(
-      await extractionRequest(form),
-    );
+      const form = await request.formData();
+      const activeProvider = dependencies.getProvider(config);
+      const outcome = await activeProvider.extractWithMetadata(
+        await extractionRequest(form),
+      );
 
-    return NextResponse.json(
-      {
-        ok: true,
-        sourceHash: outcome.sourceHash,
-        cacheKey: outcome.cacheKey,
-        cacheHit: outcome.cacheHit,
-        liveCallMade: outcome.liveCallMade,
-        responseId: outcome.responseId,
-        usage: outcome.usage,
-        estimatedCostUsd: outcome.estimatedCostUsd,
-        extraction: outcome.extraction,
-        budget: getProvider(config).getBudgetStatus(),
-      },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch (error) {
-    const liveError = asLiveExtractionError(error);
-    return NextResponse.json(
-      {
-        ok: false,
-        error: {
-          code: liveError.code,
-          message: liveError.message,
+      return NextResponse.json(
+        {
+          ok: true,
+          sourceHash: outcome.sourceHash,
+          cacheKey: outcome.cacheKey,
+          cacheHit: outcome.cacheHit,
+          liveCallMade: outcome.liveCallMade,
+          responseId: outcome.responseId,
+          usage: outcome.usage,
+          estimatedCostUsd: outcome.estimatedCostUsd,
+          extraction: outcome.extraction,
+          budget: activeProvider.getBudgetStatus(),
         },
-      },
-      {
-        status: statusFor(liveError.code),
-        headers: { "Cache-Control": "no-store" },
-      },
-    );
-  }
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      const liveError = asLiveExtractionError(error);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: liveError.code,
+            message: liveError.message,
+          },
+        },
+        {
+          status: statusFor(liveError.code),
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
+    }
+  };
 }
+
+export const POST = createLiveExtractionPostHandler();

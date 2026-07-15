@@ -12,6 +12,21 @@ const STATUS_LABELS = {
   comparable_as_documented: "Comparable as documented",
 } as const;
 
+const OFFLINE_BOUNDARY_STATES = {
+  malformed_file: {
+    title: "Malformed synthetic file rejected",
+    detail:
+      "The file signature did not match its declared type. The request stopped before transport, and no analysis was accepted.",
+  },
+  provider_refusal: {
+    title: "Provider refusal",
+    detail:
+      "The interpreter declined the synthetic extraction. No partial output or finding was accepted; the offline sample remains available.",
+  },
+} as const;
+
+type OfflineBoundaryState = keyof typeof OFFLINE_BOUNDARY_STATES;
+
 function linksForFinding(finding: Finding): EvidenceLink[] {
   return finding.evidence.length > 0
     ? finding.evidence
@@ -30,6 +45,8 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
   const [responseAdded, setResponseAdded] = useState(false);
   const [responseLoading, setResponseLoading] = useState(false);
   const [evaluationOpen, setEvaluationOpen] = useState(false);
+  const [boundaryState, setBoundaryState] =
+    useState<OfflineBoundaryState | null>(null);
   const evaluationToggleRef = useRef<HTMLButtonElement>(null);
   const evaluationDrawerRef = useRef<HTMLElement>(null);
   const evaluationCloseRef = useRef<HTMLButtonElement>(null);
@@ -129,7 +146,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
 
   async function addResponse() {
     setResponseLoading(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 180));
+    await new Promise((resolve) => window.setTimeout(resolve, 750));
 
     const changedFinding = demo.response.snapshot.findings.find(
       (finding) => finding.id === "finding-changed-monthly-payment",
@@ -154,6 +171,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
     setResponseAdded(false);
     setResponseLoading(false);
     setEvaluationOpen(false);
+    setBoundaryState(null);
     setSelectedFinding(initialFinding);
     setSelectedSourceId("source-demo-worksheet");
     setSelectedLink(linksForFinding(initialFinding).at(-1) ?? null);
@@ -753,14 +771,46 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
                 <span>
                   Signature, size, and page checks reject before transport.
                 </span>
+                <button
+                  type="button"
+                  aria-pressed={boundaryState === "malformed_file"}
+                  onClick={() => setBoundaryState("malformed_file")}
+                >
+                  Run offline malformed-file state
+                </button>
               </li>
               <li>
                 <strong>Provider refusal</strong>
                 <span>
                   No finding is fabricated; a structured safe error returns.
                 </span>
+                <button
+                  type="button"
+                  aria-pressed={boundaryState === "provider_refusal"}
+                  onClick={() => setBoundaryState("provider_refusal")}
+                >
+                  Run offline refusal state
+                </button>
               </li>
             </ul>
+            {boundaryState ? (
+              <div
+                className="boundary-state-result"
+                role="alert"
+                aria-live="assertive"
+              >
+                <strong>{OFFLINE_BOUNDARY_STATES[boundaryState].title}</strong>
+                <span>{OFFLINE_BOUNDARY_STATES[boundaryState].detail}</span>
+                <small>
+                  Judge-facing offline state · zero live-route requests
+                </small>
+              </div>
+            ) : (
+              <p className="boundary-state-note">
+                Run either offline control to exercise the fail-closed UI
+                without uploading a file or calling a provider.
+              </p>
+            )}
           </section>
 
           <section className="evaluation-section">

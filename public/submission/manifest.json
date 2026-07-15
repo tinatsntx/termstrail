@@ -6,8 +6,10 @@
   "liveRouteRequests": 0,
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "value": "4c1e15b8d7a49d0a50b575ec7428dd8db190d422f5f28f166c5e6f443c475c3e",
+    "value": "796361577d3a9f0628530268e61705524c3b4e589e32634acf6e1adb0380fd43",
     "files": [
+      ".nvmrc",
+      "next.config.ts",
       "package-lock.json",
       "package.json",
       "public/evaluation-results.json",
@@ -57,7 +59,8 @@
       "src/providers/mock-provider.test.ts",
       "src/providers/mock-provider.ts",
       "src/providers/openai-provider.test.ts",
-      "src/providers/openai-provider.ts"
+      "src/providers/openai-provider.ts",
+      "tsconfig.json"
     ]
   },
   "assets": [
@@ -93,8 +96,8 @@
       "filename": "05-evaluation.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 171710,
-      "sha256": "c46888e433312da4807f318709c27684bcff3ecbf377f733a66c6bcec3f60218"
+      "bytes": 166549,
+      "sha256": "b9a1d587b478aced33acbcb6658eb20e7a50c70f2281d62575680c5d8509b9d2"
     },
     {
       "filename": "06-mobile-sample.png",

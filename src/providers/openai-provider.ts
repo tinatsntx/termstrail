@@ -69,6 +69,7 @@ function estimateMaximumCallCostUsd(
 class LiveBudgetGuard {
   private callsMade = 0;
   private estimatedSpentUsd = 0;
+  private reservedUsd = 0;
 
   constructor(private readonly config: LiveAiConfig) {}
 
@@ -81,7 +82,8 @@ class LiveBudgetGuard {
     }
     if (
       this.config.maxUsd !== undefined &&
-      this.estimatedSpentUsd + maximumCallCostUsd > this.config.maxUsd
+      this.estimatedSpentUsd + this.reservedUsd + maximumCallCostUsd >
+        this.config.maxUsd
     ) {
       throw new LiveExtractionError(
         "spend_limit",
@@ -89,10 +91,13 @@ class LiveBudgetGuard {
       );
     }
     this.callsMade += 1;
+    this.reservedUsd += maximumCallCostUsd;
+    return maximumCallCostUsd;
   }
 
-  record(estimatedCostUsd: number | undefined) {
-    this.estimatedSpentUsd += estimatedCostUsd ?? 0;
+  settle(reservationUsd: number, estimatedCostUsd = reservationUsd) {
+    this.reservedUsd = Math.max(0, this.reservedUsd - reservationUsd);
+    this.estimatedSpentUsd += estimatedCostUsd;
   }
 
   status() {
@@ -108,6 +113,8 @@ class LiveBudgetGuard {
 export class OpenAIExtractionProvider implements ExtractionProvider {
   readonly mode = "live" as const;
   private readonly budget: LiveBudgetGuard;
+  private readonly inFlight = new Map<string, Promise<LiveExtractionOutcome>>();
+  private readonly rejectedCacheKeys = new Set<string>();
 
   constructor(
     private readonly config: LiveAiConfig,
@@ -140,27 +147,64 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
 
     const cached = await this.readCache(cacheKey);
     if (cached) {
-      const extraction = this.materializeAndValidate(
-        cached.payload,
-        cached.returnedModel,
-        source,
-        "cache_invalid",
-      );
-      return {
-        extraction,
-        sourceHash: source.sourceHash,
-        cacheKey,
-        cacheHit: true,
-        liveCallMade: false,
-        responseId: cached.responseId,
-        usage: cached.usage,
-        estimatedCostUsd: cached.usage
-          ? estimateLiveUsageCostUsd(cached.usage)
-          : undefined,
-      };
+      return this.cachedOutcome(cached, source, cacheKey);
     }
 
-    this.budget.reserve(
+    const existing = this.inFlight.get(cacheKey);
+    if (existing) {
+      await existing;
+      const completed = await this.readCache(cacheKey);
+      if (!completed) {
+        throw new LiveExtractionError(
+          "cache_invalid",
+          "The shared live extraction completed without a reusable cache entry. TermsTrail will not start a replacement paid call automatically.",
+        );
+      }
+      return this.cachedOutcome(completed, source, cacheKey);
+    }
+
+    const operation = this.performLiveExtraction(source, purpose, cacheKey);
+    this.inFlight.set(cacheKey, operation);
+    try {
+      return await operation;
+    } finally {
+      if (this.inFlight.get(cacheKey) === operation) {
+        this.inFlight.delete(cacheKey);
+      }
+    }
+  }
+
+  private cachedOutcome(
+    cached: NonNullable<Awaited<ReturnType<LiveExtractionCache["get"]>>>,
+    source: PreparedLiveSource,
+    cacheKey: string,
+  ): LiveExtractionOutcome {
+    const extraction = this.materializeAndValidate(
+      cached.payload,
+      cached.returnedModel,
+      source,
+      "cache_invalid",
+    );
+    return {
+      extraction,
+      sourceHash: source.sourceHash,
+      cacheKey,
+      cacheHit: true,
+      liveCallMade: false,
+      responseId: cached.responseId,
+      usage: cached.usage,
+      estimatedCostUsd: cached.usage
+        ? estimateLiveUsageCostUsd(cached.usage)
+        : undefined,
+    };
+  }
+
+  private async performLiveExtraction(
+    source: PreparedLiveSource,
+    purpose: string,
+    cacheKey: string,
+  ): Promise<LiveExtractionOutcome> {
+    const reservation = this.budget.reserve(
       estimateMaximumCallCostUsd(source, this.config.maxOutputTokens),
     );
 
@@ -176,7 +220,12 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
       schemaVersion: SCHEMA_VERSION,
     };
 
-    await this.appendRunRecord({ ...runBase, event: "started" });
+    try {
+      await this.appendRunRecord({ ...runBase, event: "started" });
+    } catch (error) {
+      this.budget.settle(reservation, 0);
+      throw error;
+    }
 
     let response: LiveTransportResponse;
     try {
@@ -184,6 +233,7 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
         buildResponsesRequest(source, this.config),
       );
     } catch {
+      this.budget.settle(reservation);
       await this.appendRunRecord({
         ...runBase,
         timestamp: new Date().toISOString(),
@@ -199,7 +249,7 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
     const estimatedCostUsd = response.usage
       ? estimateLiveUsageCostUsd(response.usage)
       : undefined;
-    this.budget.record(estimatedCostUsd);
+    this.budget.settle(reservation, estimatedCostUsd);
 
     try {
       const payload = this.parseResponse(response);
@@ -224,15 +274,20 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
         );
       }
 
-      await this.appendRunRecord({
-        ...runBase,
-        timestamp: new Date().toISOString(),
-        event: "succeeded",
-        responseId: response.responseId,
-        returnedModel: response.returnedModel,
-        usage: response.usage,
-        estimatedCostUsd,
-      });
+      try {
+        await this.appendRunRecord({
+          ...runBase,
+          timestamp: new Date().toISOString(),
+          event: "succeeded",
+          responseId: response.responseId,
+          returnedModel: response.returnedModel,
+          usage: response.usage,
+          estimatedCostUsd,
+        });
+      } catch (error) {
+        this.rejectedCacheKeys.add(cacheKey);
+        throw error;
+      }
 
       return {
         extraction,
@@ -268,6 +323,12 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
   }
 
   private async readCache(cacheKey: string) {
+    if (this.rejectedCacheKeys.has(cacheKey)) {
+      throw new LiveExtractionError(
+        "cache_invalid",
+        "A prior live result was not durably logged, so its cache entry cannot be accepted and no replacement paid call will start automatically.",
+      );
+    }
     try {
       const cached = await this.cache.get(cacheKey);
       if (!cached) return undefined;
@@ -355,7 +416,7 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
     } catch {
       throw new LiveExtractionError(
         "run_log_failed",
-        "The secret-free live run log could not be written, so no live call was started or accepted.",
+        "The secret-free live run log could not be written. TermsTrail accepted no analysis and will not retry automatically; reconcile the local run state before continuing.",
       );
     }
   }

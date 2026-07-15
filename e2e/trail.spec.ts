@@ -170,6 +170,23 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   await expect(evaluation).toContainText("mock-misses-apr");
   await expect(evaluation).toContainText("Live evaluation not run");
   await expect(reportLink).toHaveAttribute("href", "/evaluation-results.json");
+
+  await evaluation
+    .getByRole("button", { name: "Run offline malformed-file state" })
+    .click();
+  await expect(evaluation.getByRole("alert")).toContainText(
+    "Malformed synthetic file rejected",
+  );
+  await expect(evaluation.getByRole("alert")).toContainText(
+    "stopped before transport",
+  );
+  await evaluation
+    .getByRole("button", { name: "Run offline refusal state" })
+    .click();
+  await expect(evaluation.getByRole("alert")).toContainText(
+    "No partial output or finding was accepted",
+  );
+  expect(liveRequests).toEqual([]);
   await expectNoSeriousAccessibilityViolations(page);
   await closeEvaluation.click();
   await expect(evaluationToggle).toBeFocused();

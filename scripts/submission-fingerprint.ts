@@ -3,11 +3,14 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const supplementalSourceFiles = [
+  ".nvmrc",
+  "next.config.ts",
   "package.json",
   "package-lock.json",
   "public/evaluation-results.json",
   "scripts/capture-submission.ts",
   "scripts/submission-fingerprint.ts",
+  "tsconfig.json",
 ] as const;
 
 async function listFilesRecursively(directory: string): Promise<string[]> {

@@ -1122,6 +1122,52 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
+.hardening-list button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.56rem;
+  font-weight: 800;
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.42rem 0.5rem;
+}
+
+.hardening-list button:hover,
+.hardening-list button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+
+.boundary-state-result {
+  background: #fff4d9;
+  border: 1px solid #d4b86f;
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.65rem;
+  padding: 0.7rem;
+}
+
+.boundary-state-result strong {
+  color: #684b0f;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+}
+
+.boundary-state-result span,
+.boundary-state-note {
+  color: var(--ink-soft);
+  font-size: 0.6rem;
+  line-height: 1.5;
+}
+
+.boundary-state-result small {
+  color: #684b0f;
+  font-size: 0.5rem;
+  font-weight: 800;
+}
+
 .live-evaluation-state {
   background: #fff4d9;
   border: 1px solid #dfc685;

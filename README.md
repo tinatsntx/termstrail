@@ -51,7 +51,9 @@ comparisons, limitations, and the deliberately visible `mock-misses-apr`
 failure. Measured offline results include 100% structured validity and
 arithmetic correctness, 99.7% critical-field accuracy, 97.44% finding precision,
 100% finding recall, and 100% source and clarification linkage. These synthetic
-mock-provider scores do not claim live-model or OCR accuracy.
+mock-provider scores do not claim live-model or OCR accuracy. The drawer also
+offers runnable offline malformed-file and provider-refusal states; both are
+verified without calling the live route.
 
 Mission evidence and remaining work are tracked in
 [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md), with methodology and exact
@@ -60,9 +62,10 @@ counts in [`docs/EVALUATION.md`](docs/EVALUATION.md).
 The bounded GPT-5.6 integration is also implemented behind an explicit local
 opt-in. It accepts synthetic pasted text, PDF, JPEG, and PNG input through a
 guarded server route, uses strict Structured Outputs, caches unchanged content
-for the active session, and fails closed on partial or unverifiable output. No
-live call has been made; the separately authorized synthetic smoke remains
-pending.
+for the active session, coalesces simultaneous identical requests, reserves
+worst-case spend across different concurrent requests, and fails closed on
+partial, unverifiable, or unlogged output. No live call has been made; the
+separately authorized synthetic smoke remains pending.
 
 ## Product gallery
 
@@ -96,10 +99,10 @@ npm run ci
 ```
 
 This runs formatting, linting, strict TypeScript checks, unit tests, freshness
-checks for the committed evaluation and submission package, a production build,
-and the critical Chromium workflow—including critical/serious Axe checks—without
-an OpenAI key or paid model call. Install the local browser runtime once with
-`npx playwright install chromium` if needed.
+checks for the committed evaluation, gallery, and private narrated demo, a
+production build, and the critical Chromium workflow—including critical/serious
+Axe checks—without an OpenAI key or paid model call. Install the local browser
+runtime once with `npx playwright install chromium` if needed.
 
 Run or inspect the deterministic evaluation independently:
 
@@ -113,6 +116,14 @@ Refresh and validate the production-build gallery:
 ```bash
 npm run capture:submission
 npm run submission:check
+```
+
+Regenerate and validate the private narrated synthetic demo on Windows (local
+SAPI narration and a full FFmpeg build are required):
+
+```bash
+npm run capture:video
+npm run video:check
 ```
 
 ## Optional live integration
@@ -163,16 +174,18 @@ reported evaluation remain fully offline; live calls made to date: **0**.
 The test suite covers the required structured types, currency parsing, discount
 signs, itemized sums, exact initial and revised results, twenty-fixture measured
 evaluation, source-reference resolution, missing-evidence semantics, immutable
-prior evidence, revision bucketing, provider-call reuse, live-path failure
-behavior, accessibility, loading state, and the complete browser workflow. The
-Evaluation drawer also traps keyboard focus while open, closes with Escape, and
-returns focus to its trigger.
+prior evidence, revision bucketing, provider-call reuse and concurrency,
+live-path failure behavior, runnable offline failure states, accessibility,
+loading state, and the complete browser workflow. The Evaluation drawer also
+traps keyboard focus while open, closes with Escape, and returns focus to its
+trigger.
 
 ## Submission materials
 
 - [Devpost-ready story and submission fields](docs/SUBMISSION_PACKAGE.md)
 - [ChatGPT Site explainer content](docs/CHATGPT_SITE_CONTENT.md)
 - [Three-minute narrated script and capture checklist](docs/VIDEO_SCRIPT.md)
+- [Source-fresh private narrated demo](public/submission/termstrail-demo-draft.mp4)
 - [Measured evaluation report](docs/EVALUATION.md)
 - [Verified gallery manifest](docs/ASSET_MANIFEST.md)
 - [Release and protected-action checklist](docs/SUBMISSION_CHECKLIST.md)

@@ -3,6 +3,19 @@
 Target length: 2:45–3:00. Use only the fictional Ridgeway Motors / 2026 Meridian
 LX sample. Do not enable live AI for the recording.
 
+The private draft can be regenerated deterministically on Windows with local
+SAPI narration and a full FFmpeg build:
+
+```bash
+npm run capture:video
+npm run video:check
+```
+
+Capture starts a fresh production server with live AI disabled, records the real
+no-login workflow at 1440 × 1000, and writes a manifest that binds the MP4 to
+this narration, the capture script, and the current submission source
+fingerprint. Upload and publication remain separately protected actions.
+
 | Time      | Screen action                                                        | Narration                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 0:00–0:15 | Show the landing screen and click **Open the Ridgeway sample**.      | “A vehicle quote rarely arrives as one complete set of terms. TermsTrail turns the fragments into an evidence-linked trail so a buyer can see what is written, what is missing, and what changed.”                                                                                                                                                                                                                                   |
@@ -25,7 +38,8 @@ LX sample. Do not enable live AI for the recording.
   notifications, personal tabs, or local file paths.
 - Show the response loading announcement long enough to be legible.
 - Keep the pointer still while reading metrics and source excerpts.
-- Record clean audio, normalize volume, remove dead air, and export at 1080p.
+- Record clean audio, normalize volume, remove dead air, and export at 1440 ×
+  1000 or 1080p.
 - Verify the final edit is no longer than three minutes and contains no real
   buyer, dealership, vehicle, account, credential, or vendor data.
 - Recheck public app, repository, Site, and video links in a logged-out browser

@@ -69,7 +69,12 @@ flowchart LR
 - Clarification text is deterministic, tied to actionable finding IDs, and
   remains `not_sent`.
 - Live extraction requires an explicit flag, a local key, synthetic-only input,
-  a call/spend cap, and a cache miss. CI forces live AI off and receives no key.
+  a call/spend cap, and a cache miss. Identical in-flight misses coalesce;
+  different in-flight calls reserve spend before transport; an unlogged result
+  is never reusable. CI forces live AI off and receives no key.
+- The no-login workspace can demonstrate malformed-file and provider-refusal
+  behavior through deterministic offline state controls. These controls never
+  invoke the live route.
 
 ## Runtime paths
 
@@ -87,12 +92,16 @@ credit, or persistent upload store.
 1. Zod schemas validate source documents, extractions, findings, snapshots,
    revisions, and drafts.
 2. Unit tests prove currency, hard gates, evidence references, exact canonical
-   outputs, caching, refusal/malformed behavior, and evaluation metrics.
+   outputs, cache reuse, concurrent single-flight and spend reservation,
+   refusal/malformed behavior, and evaluation metrics.
 3. The Chromium journey proves the no-login initial-to-response loop,
    accessibility, keyboard behavior, and zero live-route requests.
 4. `npm run eval:check` detects stale measured results.
 5. `npm run submission:check` validates every gallery hash and dimension, local
    document link, and a source fingerprint that becomes stale after any app,
    fixture, evaluation, dependency, or capture-logic change.
-6. GitHub Offline CI runs the complete gate from a locked install without
+6. `npm run video:check` validates the private MP4's audio/video tracks,
+   duration, dimensions, hashes, zero-live-request manifest, narration script,
+   and the same source fingerprint.
+7. GitHub Offline CI runs the complete gate from a locked install without
    credentials or paid calls.
