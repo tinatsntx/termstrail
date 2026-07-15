@@ -1,10 +1,14 @@
 import { buildClarificationDraft } from "../domain/clarification";
 import { reconcileDeal } from "../domain/reconcile";
+import { buildTrailRevision } from "../domain/revision";
 import type {
   ClarificationDraft,
   DealSnapshot,
   SourceDocument,
+  SourceExtraction,
+  TrailRevision,
 } from "../domain/schema";
+import type { ExtractionProvider } from "../providers/extraction-provider";
 import { MockExtractionProvider } from "../providers/mock-provider";
 import {
   canonicalDeal,
@@ -12,16 +16,63 @@ import {
   canonicalGroundTruth,
   canonicalSources,
 } from "./canonical";
+import {
+  canonicalResponseExtraction,
+  canonicalResponseSource,
+  canonicalRevisedGroundTruth,
+} from "./canonical-response";
+
+export interface CanonicalResponseDemo {
+  source: SourceDocument;
+  sources: SourceDocument[];
+  snapshot: DealSnapshot;
+  clarificationDraft: ClarificationDraft;
+  revision: TrailRevision;
+  groundTruth: typeof canonicalRevisedGroundTruth;
+}
 
 export interface CanonicalDemo {
   sources: SourceDocument[];
   snapshot: DealSnapshot;
   clarificationDraft: ClarificationDraft;
   groundTruth: typeof canonicalGroundTruth;
+  response: CanonicalResponseDemo;
+}
+
+export async function buildCanonicalResponseDemo(options: {
+  previousSnapshot: DealSnapshot;
+  previousSources: SourceDocument[];
+  previousExtractions: SourceExtraction[];
+  provider: ExtractionProvider;
+}): Promise<CanonicalResponseDemo> {
+  const responseExtraction = await options.provider.extract({
+    source: canonicalResponseSource,
+  });
+  const sources = [...options.previousSources, canonicalResponseSource];
+  const snapshot = reconcileDeal(
+    canonicalDeal,
+    sources,
+    [...options.previousExtractions, responseExtraction],
+    { snapshotId: "snapshot-revised-demo" },
+  );
+
+  return {
+    source: canonicalResponseSource,
+    sources,
+    snapshot,
+    clarificationDraft: buildClarificationDraft(snapshot, {
+      id: "draft-response-demo",
+    }),
+    revision: buildTrailRevision(options.previousSnapshot, snapshot),
+    groundTruth: canonicalRevisedGroundTruth,
+  };
 }
 
 export async function buildCanonicalDemo(): Promise<CanonicalDemo> {
-  const provider = new MockExtractionProvider(canonicalExtractions);
+  const provider = new MockExtractionProvider([
+    ...canonicalExtractions,
+    canonicalResponseExtraction,
+  ]);
   const extractions = await Promise.all(
     canonicalSources.map((source) => provider.extract({ source })),
   );
@@ -31,5 +82,11 @@ export async function buildCanonicalDemo(): Promise<CanonicalDemo> {
     snapshot,
     clarificationDraft: buildClarificationDraft(snapshot),
     groundTruth: canonicalGroundTruth,
+    response: await buildCanonicalResponseDemo({
+      previousSnapshot: snapshot,
+      previousSources: canonicalSources,
+      previousExtractions: extractions,
+      provider,
+    }),
   };
 }

@@ -27,8 +27,12 @@ function displaySignedCurrency(amountCents: number): string {
 
 export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
   const [launched, setLaunched] = useState(false);
-  const [selectedFindingId, setSelectedFindingId] = useState(
-    "finding-unexplained-total",
+  const [responseAdded, setResponseAdded] = useState(false);
+  const [selectedFinding, setSelectedFinding] = useState<Finding>(
+    () =>
+      demo.snapshot.findings.find(
+        (finding) => finding.id === "finding-unexplained-total",
+      ) ?? demo.snapshot.findings[0]!,
   );
   const [selectedSourceId, setSelectedSourceId] = useState(
     "source-demo-worksheet",
@@ -41,20 +45,21 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
   );
   const [copied, setCopied] = useState(false);
 
-  const selectedFinding =
-    demo.snapshot.findings.find(
-      (finding) => finding.id === selectedFindingId,
-    ) ?? demo.snapshot.findings[0];
+  const activeSources = responseAdded ? demo.response.sources : demo.sources;
+  const snapshot = responseAdded ? demo.response.snapshot : demo.snapshot;
+  const clarificationDraft = responseAdded
+    ? demo.response.clarificationDraft
+    : demo.clarificationDraft;
   const selectedSource =
-    demo.sources.find((source) => source.id === selectedSourceId) ??
-    demo.sources[0];
+    activeSources.find((source) => source.id === selectedSourceId) ??
+    activeSources[0]!;
   const sourceLines = useMemo(
     () => selectedSource.content.split("\n"),
     [selectedSource],
   );
 
   function selectFinding(finding: Finding) {
-    setSelectedFindingId(finding.id);
+    setSelectedFinding(finding);
     const firstLink = linksForFinding(finding)[0];
     if (firstLink) {
       setSelectedSourceId(firstLink.sourceId);
@@ -70,9 +75,36 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
   }
 
   async function copyDraft() {
-    await navigator.clipboard.writeText(demo.clarificationDraft.message);
+    await navigator.clipboard.writeText(clarificationDraft.message);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  function addResponse() {
+    const changedFinding = demo.response.snapshot.findings.find(
+      (finding) => finding.id === "finding-changed-monthly-payment",
+    )!;
+    const newestLink = linksForFinding(changedFinding).at(-1)!;
+
+    setResponseAdded(true);
+    setSelectedFinding(changedFinding);
+    setSelectedSourceId(demo.response.source.id);
+    setSelectedLink(newestLink);
+    setCopied(false);
+  }
+
+  function resetDemo() {
+    const initialFinding =
+      demo.snapshot.findings.find(
+        (finding) => finding.id === "finding-unexplained-total",
+      ) ?? demo.snapshot.findings[0]!;
+
+    setLaunched(false);
+    setResponseAdded(false);
+    setSelectedFinding(initialFinding);
+    setSelectedSourceId("source-demo-worksheet");
+    setSelectedLink(linksForFinding(initialFinding).at(-1) ?? null);
+    setCopied(false);
   }
 
   if (!launched) {
@@ -146,8 +178,36 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
     );
   }
 
-  const { snapshot } = demo;
   const unexplained = Math.abs(snapshot.calculation.unexplainedCents ?? 0);
+  const revisionGroups = responseAdded
+    ? [
+        {
+          label: "Resolved findings",
+          ids: demo.response.revision.resolvedFindingIds,
+          source: demo.snapshot.findings,
+        },
+        {
+          label: "New findings",
+          ids: demo.response.revision.newFindingIds,
+          source: demo.response.snapshot.findings,
+        },
+        {
+          label: "Changed findings",
+          ids: demo.response.revision.changedFindingIds,
+          source: demo.response.snapshot.findings,
+        },
+        {
+          label: "Still unresolved findings",
+          ids: demo.response.revision.stillUnresolvedFindingIds,
+          source: demo.response.snapshot.findings,
+        },
+      ].map((group) => ({
+        label: group.label,
+        findings: group.ids.map((id) =>
+          group.source.find((finding) => finding.id === id)!,
+        ),
+      }))
+    : [];
 
   return (
     <main className="app-shell">
@@ -156,7 +216,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           <button
             className="brand brand-button"
             type="button"
-            onClick={() => setLaunched(false)}
+            onClick={resetDemo}
           >
             Terms<span>Trail</span>
           </button>
@@ -172,14 +232,16 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
 
       <section className="case-banner" aria-labelledby="case-title">
         <div>
-          <p className="eyebrow">Initial quote review</p>
+          <p className="eyebrow">
+            {responseAdded ? "Revised quote review" : "Initial quote review"}
+          </p>
           <h1 id="case-title">{snapshot.vehicle}</h1>
           <p>
             {snapshot.dealer} · Prepared for {snapshot.buyer}
           </p>
         </div>
         <div className="trail-legend" aria-label="Evidence trail legend">
-          <span>3 sources</span>
+          <span>{activeSources.length} sources</span>
           <span>{snapshot.evidenceClaims.length} claims</span>
           <span>Deterministic result</span>
         </div>
@@ -192,7 +254,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
               <span className="panel-index">01</span>
               <h2 id="sources-title">Sources</h2>
             </div>
-            <span>{demo.sources.length}</span>
+            <span>{activeSources.length}</span>
           </div>
 
           <div
@@ -200,7 +262,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
             role="list"
             aria-label="Synthetic sources"
           >
-            {demo.sources.map((source) => (
+            {activeSources.map((source) => (
               <button
                 className={
                   source.id === selectedSource.id
@@ -226,7 +288,11 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
             ))}
           </div>
 
-          <div className="source-preview" aria-live="polite">
+          <div
+            className="source-preview"
+            aria-label="Source preview"
+            aria-live="polite"
+          >
             <div className="preview-toolbar">
               <span>{selectedSource.locatorLabel}</span>
               <span>Fictional</span>
@@ -272,7 +338,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
               <span className="panel-index">02</span>
               <h2 id="trail-title">Evidence trail</h2>
             </div>
-            <span>Initial</span>
+            <span>{responseAdded ? "Revision 2" : "Initial"}</span>
           </div>
 
           <section
@@ -305,7 +371,13 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
                     : formatCurrency(snapshot.calculation.statedTotalCents)}
                 </strong>
               </div>
-              <div className="calculation-gap">
+              <div
+                className={
+                  unexplained === 0
+                    ? "calculation-gap reconciled"
+                    : "calculation-gap"
+                }
+              >
                 <span>Unexplained difference</span>
                 <strong>{formatCurrency(unexplained)}</strong>
               </div>
@@ -315,6 +387,41 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
               calculate a tax rate.
             </p>
           </section>
+
+          {responseAdded ? (
+            <section className="revision-card" aria-label="Revision 2 changes">
+              <div className="section-heading-row">
+                <h3>What changed with the response</h3>
+                <span>Earlier evidence preserved</span>
+              </div>
+              <div className="revision-groups">
+                {revisionGroups.map((group) => (
+                  <div
+                    className="revision-group"
+                    role="group"
+                    aria-label={group.label}
+                    key={group.label}
+                  >
+                    <strong>{group.label}</strong>
+                    {group.findings.map((finding) => (
+                      <button
+                        type="button"
+                        key={finding.id}
+                        onClick={() => selectFinding(finding)}
+                      >
+                        <span
+                          className={`category-dot ${finding.category}`}
+                          aria-hidden="true"
+                        />
+                        <span>{finding.title}</span>
+                        <span aria-hidden="true">↗</span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <section
             className="findings-section"
@@ -365,20 +472,20 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
             <span>Rule-based</span>
           </div>
 
-          <section className="result-summary" aria-label="Canonical result">
+          <section className="result-summary" aria-label="Current trail result">
             <span className="status-chip">
               {STATUS_LABELS[snapshot.status]}
             </span>
-            <div className="coverage-number">
+            <div className="coverage-number" aria-label="Evidence Coverage">
               <strong>{snapshot.coverage.score}%</strong>
               <span>Evidence Coverage</span>
             </div>
             <div className="summary-metrics">
-              <div>
+              <div aria-label="Unexplained amount">
                 <strong>{formatCurrency(unexplained)}</strong>
                 <span>unexplained</span>
               </div>
-              <div>
+              <div aria-label="Unresolved conditions">
                 <strong>{snapshot.unresolvedConditionCount}</strong>
                 <span>unresolved conditions</span>
               </div>
@@ -387,7 +494,9 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           </section>
 
           <details className="coverage-details">
-            <summary>How the 82 points are earned</summary>
+            <summary>
+              How the {snapshot.coverage.score} points are earned
+            </summary>
             <div className="coverage-list">
               {snapshot.coverage.areas.map((area) => (
                 <div key={area.key}>
@@ -421,8 +530,10 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
             <p>{selectedFinding.detail}</p>
             {selectedFinding.missingReason ? (
               <p className="missing-note">
-                Absent after checking all {demo.sources.length} supplied
-                sources.
+                Absent after checking all{" "}
+                {selectedFinding.searchedSourceIds?.length ??
+                  activeSources.length}{" "}
+                supplied sources.
               </p>
             ) : null}
             <div className="evidence-link-list">
@@ -448,10 +559,38 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
               <h3 id="draft-title">Next clarification</h3>
               <span>Never sent automatically</span>
             </div>
-            <pre>{demo.clarificationDraft.message}</pre>
+            <pre>{clarificationDraft.message}</pre>
             <button className="copy-button" type="button" onClick={copyDraft}>
               {copied ? "Copied" : "Copy clarification request"}
             </button>
+          </section>
+
+          <section
+            className={responseAdded ? "response-card added" : "response-card"}
+            aria-label="Fictional dealer response"
+          >
+            <div className="section-heading-row">
+              <h3>Fictional dealer response</h3>
+              <span>{responseAdded ? "Added" : "Ready to review"}</span>
+            </div>
+            <p>
+              It identifies the $2,220 as a service contract, makes the
+              protection package removable, and revises the payment to $629 for
+              72 months. APR and service-contract optionality remain unstated.
+            </p>
+            {responseAdded ? (
+              <div className="response-status" role="status">
+                Response added · Trail recalculated
+              </div>
+            ) : (
+              <button
+                className="add-response-button"
+                type="button"
+                onClick={addResponse}
+              >
+                Add fictional dealer response
+              </button>
+            )}
           </section>
         </aside>
       </div>

@@ -450,6 +450,10 @@ a:focus-visible {
   background: var(--blue);
 }
 
+.file-icon.response {
+  background: #4f8d6e;
+}
+
 .source-preview {
   background: #ded8ca;
   border: 1px solid var(--line);
@@ -574,6 +578,11 @@ a:focus-visible {
   padding: 0.65rem;
 }
 
+.calculation-lines .calculation-gap.reconciled {
+  background: rgb(79 141 110 / 13%);
+  color: #2f6b50;
+}
+
 .calculation-card > p {
   color: var(--ink-soft);
   font-size: 0.58rem;
@@ -583,6 +592,52 @@ a:focus-visible {
 
 .findings-section {
   margin-top: 1.2rem;
+}
+
+.revision-card {
+  background: #eef3ef;
+  border: 1px solid #b9cabf;
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.revision-groups {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.revision-group {
+  background: rgb(255 255 255 / 70%);
+  border: 1px solid #cfdbd3;
+  padding: 0.6rem;
+}
+
+.revision-group > strong {
+  color: var(--ink-soft);
+  display: block;
+  font-size: 0.52rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+
+.revision-group button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  font-size: 0.62rem;
+  gap: 0.45rem;
+  grid-template-columns: 0.5rem 1fr auto;
+  padding: 0.4rem 0.25rem;
+  text-align: left;
+  width: 100%;
+}
+
+.revision-group button:hover {
+  background: #f8faf8;
 }
 
 .section-heading-row {
@@ -883,6 +938,45 @@ a:focus-visible {
   background: var(--rust-dark);
 }
 
+.response-card {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.response-card > p {
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+
+.response-card.added {
+  border: 1px solid #b9cabf;
+  background: #eef3ef;
+  padding: 0.85rem;
+}
+
+.add-response-button {
+  background: var(--rust);
+  border: 0;
+  color: white;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.7rem 0.8rem;
+  width: 100%;
+}
+
+.add-response-button:hover {
+  background: var(--rust-dark);
+}
+
+.response-status {
+  color: #2f6b50;
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+
 .app-footer {
   margin-top: 1.5rem;
 }
@@ -954,6 +1048,10 @@ a:focus-visible {
 
   .trail-legend {
     justify-content: flex-start;
+  }
+
+  .revision-groups {
+    grid-template-columns: 1fr;
   }
 }
 

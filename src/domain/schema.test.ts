@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { canonicalExtractions, canonicalSources } from "../fixtures/canonical";
 import { buildCanonicalDemo } from "../fixtures/canonical-demo";
 import {
+  canonicalResponseExtraction,
+  canonicalResponseSource,
+} from "../fixtures/canonical-response";
+import {
   clarificationDraftSchema,
   dealSnapshotSchema,
   evidenceClaimSchema,
@@ -24,25 +28,16 @@ describe("TermsTrail structured data contract", () => {
     expect(
       clarificationDraftSchema.parse(demo.clarificationDraft),
     ).toBeDefined();
-    expect(
-      trailRevisionSchema.parse({
-        id: "revision-schema-example",
-        previousSnapshotId: demo.snapshot.id,
-        currentSnapshotId: "snapshot-revised-demo",
-        addedSourceIds: ["source-demo-response"],
-        resolvedFindingIds: [],
-        newFindingIds: [],
-        changedFindingIds: [],
-        stillUnresolvedFindingIds: demo.snapshot.findings
-          .filter((finding) => finding.unresolvedCondition)
-          .map((finding) => finding.id),
-      }),
-    ).toBeDefined();
+    expect(trailRevisionSchema.parse(demo.response.revision)).toBeDefined();
   });
 
   it("validates all committed sources and fixture extractions", () => {
     expect(canonicalSources).toHaveLength(3);
     expect(canonicalExtractions).toHaveLength(3);
+    expect(canonicalResponseSource.kind).toBe("response");
+    expect(
+      sourceExtractionSchema.parse(canonicalResponseExtraction),
+    ).toBeDefined();
     expect(
       canonicalExtractions.every(
         (extraction) => extraction.providerMode === "mock",

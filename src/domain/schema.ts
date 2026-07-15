@@ -328,7 +328,51 @@ export const trailRevisionSchema = z
     changedFindingIds: z.array(findingSchema.shape.id),
     stillUnresolvedFindingIds: z.array(findingSchema.shape.id),
   })
-  .strict();
+  .strict()
+  .superRefine((revision, context) => {
+    if (revision.previousSnapshotId === revision.currentSnapshotId) {
+      context.addIssue({
+        code: "custom",
+        message: "A revision must compare two distinct snapshots.",
+        path: ["currentSnapshotId"],
+      });
+    }
+
+    const groups = [
+      ["addedSourceIds", revision.addedSourceIds],
+      ["resolvedFindingIds", revision.resolvedFindingIds],
+      ["newFindingIds", revision.newFindingIds],
+      ["changedFindingIds", revision.changedFindingIds],
+      ["stillUnresolvedFindingIds", revision.stillUnresolvedFindingIds],
+    ] as const;
+
+    for (const [name, ids] of groups) {
+      if (new Set(ids).size !== ids.length) {
+        context.addIssue({
+          code: "custom",
+          message: `${name} must contain unique ids.`,
+          path: [name],
+        });
+      }
+    }
+
+    const findingGroups = groups.slice(1);
+    const seen = new Map<string, string>();
+    for (const [name, ids] of findingGroups) {
+      for (const id of ids) {
+        const priorGroup = seen.get(id);
+        if (priorGroup) {
+          context.addIssue({
+            code: "custom",
+            message: `Finding ${id} appears in both ${priorGroup} and ${name}.`,
+            path: [name],
+          });
+        } else {
+          seen.set(id, name);
+        }
+      }
+    }
+  });
 
 export const clarificationDraftSchema = z
   .object({

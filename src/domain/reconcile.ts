@@ -40,6 +40,38 @@ function firstClaim(
   return claims.find((claim) => claim.field === field);
 }
 
+function lastClaim(
+  claims: EvidenceClaim[],
+  field: EvidenceClaim["field"],
+): EvidenceClaim | undefined {
+  return claims.findLast((claim) => claim.field === field);
+}
+
+function productSubject(claim: EvidenceClaim): string {
+  const text = [claim.label, String(claim.value), claim.condition ?? ""]
+    .join(" ")
+    .toLowerCase();
+
+  if (text.includes("service contract")) return "service-contract";
+  if (text.includes("protection package")) return "protection-package";
+
+  return claim.label
+    .toLowerCase()
+    .replace(/\b(optionality|optional|removable|remove)\b/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function resolvedOptionalityFor(
+  product: EvidenceClaim,
+  optionalityClaims: EvidenceClaim[],
+): EvidenceClaim | undefined {
+  const subject = productSubject(product);
+  return optionalityClaims.find(
+    (claim) => !claim.unresolved && productSubject(claim) === subject,
+  );
+}
+
 function evidenceFor(claims: EvidenceClaim[]) {
   return claims.map(linkFromClaim);
 }
@@ -57,10 +89,17 @@ function buildCoverage(
   const priceBasisClaims = claimsFor(claims, "price_basis");
   const dealerFeeClaims = claimsFor(claims, "dealer_fee");
   const dealerProductClaims = claimsFor(claims, "dealer_product");
+  const serviceContractClaims = claimsFor(claims, "service_contract");
+  const products = [...dealerProductClaims, ...serviceContractClaims];
   const productOptionalityClaims = claimsFor(
     claims,
     "product_optionality",
   ).filter((claim) => !claim.unresolved);
+  const allProductsHaveResolvedOptionality =
+    products.length > 0 &&
+    products.every((product) =>
+      Boolean(resolvedOptionalityFor(product, productOptionalityClaims)),
+    );
   const taxClaims = claimsFor(claims, "tax");
   const governmentClaims = claimsFor(claims, "government_charge");
   const incentiveClaims = claimsFor(claims, "incentive");
@@ -133,12 +172,13 @@ function buildCoverage(
         (dealerFeeClaims.length > 0 ? 5 : 0) +
         (dealerProductClaims.length > 0 ? 5 : 0) +
         (reconciles ? 5 : 0) +
-        (productOptionalityClaims.length > 0 ? 5 : 0),
+        (allProductsHaveResolvedOptionality ? 5 : 0),
       rationale:
         "Named dealer charges are present, but complete itemization and product optionality earn separate points.",
       evidenceClaimIds: [
         ...dealerFeeClaims,
         ...dealerProductClaims,
+        ...serviceContractClaims,
         ...productOptionalityClaims,
       ].map((claim) => claim.id),
     },
@@ -232,16 +272,26 @@ function buildFindings(
     ...claimsFor(claims, "incentive_eligibility"),
   ];
   const chargeClaims = claims.filter((claim) =>
-    ["dealer_fee", "dealer_product", "tax", "government_charge"].includes(
-      claim.field,
-    ),
+    [
+      "dealer_fee",
+      "dealer_product",
+      "service_contract",
+      "tax",
+      "government_charge",
+    ].includes(claim.field),
   );
-  const paymentClaim = firstClaim(claims, "monthly_payment");
-  const dueClaim = firstClaim(claims, "due_at_signing");
+  const paymentClaims = claimsFor(claims, "monthly_payment");
+  const paymentClaim = lastClaim(claims, "monthly_payment");
+  const dueClaim = lastClaim(claims, "due_at_signing");
   const productClaim = firstClaim(claims, "dealer_product");
-  const productOptionalityClaim = claimsFor(claims, "product_optionality").find(
-    (claim) => !claim.unresolved,
-  );
+  const serviceContractClaim = lastClaim(claims, "service_contract");
+  const productOptionalityClaims = claimsFor(claims, "product_optionality");
+  const productOptionalityClaim = productClaim
+    ? resolvedOptionalityFor(productClaim, productOptionalityClaims)
+    : undefined;
+  const serviceContractOptionalityClaim = serviceContractClaim
+    ? resolvedOptionalityFor(serviceContractClaim, productOptionalityClaims)
+    : undefined;
   const aprClaim = claimsFor(claims, "apr").find((claim) => !claim.unresolved);
   const termClaim = claimsFor(claims, "finance_term").find(
     (claim) => !claim.unresolved,
@@ -350,6 +400,41 @@ function buildFindings(
     });
   }
 
+  if (serviceContractClaim) {
+    findings.push({
+      id: "finding-documented-service-contract",
+      category: "documented",
+      severity: "material",
+      title: `${formatCurrency(serviceContractClaim.amountCents ?? 0)} service contract is now itemized`,
+      detail:
+        "The later response identifies the previously unexplained amount as a vehicle service contract. This documents the amount; it does not establish that the product is acceptable or optional.",
+      evidence: evidenceFor([serviceContractClaim]),
+      triggerEvidence: [],
+      amountCents: serviceContractClaim.amountCents,
+      unresolvedCondition: false,
+    });
+  }
+
+  const firstPaymentClaim = paymentClaims[0];
+  if (
+    firstPaymentClaim &&
+    paymentClaim &&
+    firstPaymentClaim.id !== paymentClaim.id &&
+    firstPaymentClaim.amountCents !== paymentClaim.amountCents
+  ) {
+    findings.push({
+      id: "finding-changed-monthly-payment",
+      category: "changed",
+      severity: "material",
+      title: `${formatCurrency(firstPaymentClaim.amountCents ?? 0)} payment changed to ${formatCurrency(paymentClaim.amountCents ?? 0)}`,
+      detail:
+        "A later supplied source revises the monthly payment illustration. TermsTrail records the change without evaluating the financing offer.",
+      evidence: evidenceFor([firstPaymentClaim, paymentClaim]),
+      triggerEvidence: [],
+      unresolvedCondition: false,
+    });
+  }
+
   if (paymentClaim) {
     const paymentAmount = paymentClaim.amountCents;
     const dueAmount = dueClaim?.amountCents;
@@ -410,8 +495,7 @@ function buildFindings(
       category: "missing",
       severity: "material",
       title: "APR is missing from the payment illustration",
-      detail:
-        "No supplied source states the annual percentage rate used for the $599 monthly payment.",
+      detail: `No supplied source states the annual percentage rate used for the ${formatCurrency(paymentClaim.amountCents ?? 0)} monthly payment.`,
       evidence: [],
       triggerEvidence: evidenceFor([paymentClaim]),
       missingReason: "APR field was absent from every supplied extraction.",
@@ -455,6 +539,24 @@ function buildFindings(
     });
   }
 
+  if (serviceContractClaim && !serviceContractOptionalityClaim) {
+    const amount = serviceContractClaim.amountCents;
+    findings.push({
+      id: "finding-missing-service-contract-optionality",
+      category: "missing",
+      severity: "material",
+      title: "Vehicle service contract optionality is missing",
+      detail: `${amount === undefined ? "The service contract" : `The ${formatCurrency(amount)} service contract`} is itemized, but the supplied sources do not say whether it is optional or can be removed.`,
+      evidence: [],
+      triggerEvidence: evidenceFor([serviceContractClaim]),
+      missingReason:
+        "No supplied source states whether the vehicle service contract is optional or removable.",
+      searchedSourceIds: sourceIds,
+      amountCents: amount,
+      unresolvedCondition: true,
+    });
+  }
+
   return findings.map((finding) => findingSchema.parse(finding));
 }
 
@@ -462,6 +564,7 @@ export function reconcileDeal(
   metadata: DealMetadata,
   sources: SourceDocument[],
   extractions: SourceExtraction[],
+  options: { snapshotId?: string } = {},
 ): DealSnapshot {
   const parsedSources = sourceDocumentSchema
     .array()
@@ -487,7 +590,19 @@ export function reconcileDeal(
     throw new Error("Every source must have exactly one matching extraction.");
   }
 
-  const claims = parsedExtractions.flatMap((extraction) => extraction.claims);
+  const extractionBySourceId = new Map(
+    parsedExtractions.map((extraction) => [extraction.sourceId, extraction]),
+  );
+  const chronologicalExtractions = parsedSources.map((source) => {
+    const extraction = extractionBySourceId.get(source.id);
+    if (!extraction) {
+      throw new Error(`Missing extraction for source ${source.id}.`);
+    }
+    return extraction;
+  });
+  const claims = chronologicalExtractions.flatMap(
+    (extraction) => extraction.claims,
+  );
   const sourceIssues = validateClaimSources(parsedSources, claims);
   if (sourceIssues.length > 0) {
     throw new Error(sourceIssues.join("\n"));
@@ -510,7 +625,7 @@ export function reconcileDeal(
       signedAmountCents: applyPolarity(claim.amountCents, polarity),
     } as const;
   });
-  const statedTotalClaim = claims.find(
+  const statedTotalClaim = claims.findLast(
     (claim) => claim.arithmeticRole === "stated_total",
   );
 
@@ -544,12 +659,13 @@ export function reconcileDeal(
   const hasMaterialGap =
     unexplainedCents !== null &&
     Math.abs(unexplainedCents) > RECONCILIATION_TOLERANCE_CENTS;
+  const hasChangedTerm = findings.some(
+    (finding) => finding.category === "changed",
+  );
 
   const status = criticalBaselineMissing
     ? "not_comparable_yet"
-    : hasMaterialGap ||
-        findings.some((finding) => finding.category === "changed") ||
-        unresolvedConditionCount > 0
+    : hasMaterialGap || hasChangedTerm || unresolvedConditionCount > 0
       ? "review_required"
       : "comparable_as_documented";
 
@@ -557,12 +673,16 @@ export function reconcileDeal(
     ? "A critical baseline term is absent, so the supplied quote is not comparable yet."
     : hasMaterialGap && unexplainedCents !== null
       ? `The stated total contains ${formatCurrency(Math.abs(unexplainedCents))} that is not supported by the supplied line items.`
-      : unresolvedConditionCount > 0
-        ? `${unresolvedConditionCount} material condition${unresolvedConditionCount === 1 ? " remains" : "s remain"} unresolved.`
-        : "Required terms are documented and the supported arithmetic reconciles.";
+      : hasChangedTerm && unresolvedConditionCount > 0
+        ? `A later source changes a material term, and ${unresolvedConditionCount} material conditions remain unresolved.`
+        : hasChangedTerm
+          ? "A later source changes a material term that should be reviewed."
+          : unresolvedConditionCount > 0
+            ? `${unresolvedConditionCount} material condition${unresolvedConditionCount === 1 ? " remains" : "s remain"} unresolved.`
+            : "Required terms are documented and the supported arithmetic reconciles.";
 
   const snapshot = dealSnapshotSchema.parse({
-    id: "snapshot-initial-demo",
+    id: options.snapshotId ?? "snapshot-initial-demo",
     ...metadata,
     sourceIds: parsedSources.map((source) => source.id),
     evidenceClaims: claims,

@@ -28,6 +28,23 @@ Missing-information findings distinguish a related triggering claim from
 positive evidence for the absent term. The app also assembles a copyable
 clarification request that is never sent automatically.
 
+Add the fixed fictional dealer response to complete the evidence loop. The app
+preserves the earlier trail, adds only the new source, and derives:
+
+```text
+REVIEW REQUIRED
+93% evidence coverage
+$0 unexplained
+2 unresolved conditions
+```
+
+The revision separates resolved, new, changed, and still-unresolved findings. It
+documents the
+$2,220 as a service contract without presenting it as
+acceptable, records the $599-to-$629
+payment change, and asks only for the APR and service-contract optionality that
+remain absent.
+
 Mission evidence and remaining work are tracked in
 [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md). The full twenty-fixture
 evaluation targets remain unmeasured until M4.
@@ -58,8 +75,10 @@ Choose **Open the Ridgeway sample** to run the canonical evidence trail.
 npm run ci
 ```
 
-This runs formatting, linting, strict TypeScript checks, unit tests, and a
-production build without an OpenAI key or paid model call.
+This runs formatting, linting, strict TypeScript checks, unit tests, a
+production build, and the critical Chromium workflow without an OpenAI key or
+paid model call. Install the local browser runtime once with
+`npx playwright install chromium` if needed.
 
 ## Optional live integration
 
@@ -80,6 +99,8 @@ synthetic source
   → Evidence Coverage + hard gates
   → resolvable findings
   → deterministic, never-sent clarification draft
+  → later response + preserved prior evidence
+  → deterministic revision diff + revised clarification
 ```
 
 The parallel live path replaces only the committed mock extraction step:
@@ -92,9 +113,11 @@ bounded synthetic source
   → the same deterministic TypeScript trail
 ```
 
-The unit suite covers the required structured types, currency parsing, discount
-signs, itemized sums, the exact canonical score and status, source-reference
-resolution, missing-evidence semantics, and mock-provider failure behavior.
+The test suite covers the required structured types, currency parsing, discount
+signs, itemized sums, exact initial and revised results, source-reference
+resolution, missing-evidence semantics, immutable prior evidence, revision
+bucketing, provider-call reuse, live-path failure behavior, and the complete
+browser workflow.
 
 ## Repository boundaries
 

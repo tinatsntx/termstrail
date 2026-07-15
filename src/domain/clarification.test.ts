@@ -20,4 +20,20 @@ describe("buyer-controlled clarification draft", () => {
     expect(clarificationDraft.message).toContain("number of monthly payments");
     expect(clarificationDraft.message).toContain("optional and can be removed");
   });
+
+  it("asks only the remaining questions after a response closes the arithmetic gap", async () => {
+    const { response } = await buildCanonicalDemo();
+    const draft = response.clarificationDraft;
+
+    expect(draft.id).toBe("draft-response-demo");
+    expect(draft.relatedFindingIds).toEqual([
+      "finding-missing-apr",
+      "finding-missing-service-contract-optionality",
+    ]);
+    expect(draft.message).toContain("APR");
+    expect(draft.message).toContain("vehicle service contract");
+    expect(draft.message).not.toContain("$0 difference");
+    expect(draft.message).not.toContain("Ridgeway Protection Package");
+    expect(draft.deliveryState).toBe("not_sent");
+  });
 });

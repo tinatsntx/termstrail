@@ -28,5 +28,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Install offline browser runtime
+        run: npx playwright install --with-deps chromium
+
       - name: Run offline quality gate
         run: npm run ci
