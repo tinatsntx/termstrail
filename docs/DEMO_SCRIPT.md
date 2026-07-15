@@ -15,4 +15,6 @@ Story:
 7. Inspect what resolved, what is new, what changed, and what remains
    unresolved.
 8. Copy the revised two-question draft for APR and service-contract optionality.
-9. Open measured evaluation results and state known limitations.
+9. Open the Evaluation drawer: show all twenty fixtures, the measured targets,
+   the visible `mock-misses-apr` failure, and the protected live-evaluation
+   state.

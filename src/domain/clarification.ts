@@ -23,6 +23,12 @@ export function buildClarificationDraft(
       "Whether the Ridgeway Protection Package is optional and can be removed.",
     "finding-missing-service-contract-optionality":
       "Whether the vehicle service contract is optional and can be removed.",
+    "finding-missing-incentive-eligibility":
+      "Which eligibility conditions apply to the stated incentive.",
+    "finding-missing-cash-separation":
+      "Whether the written selling price is a cash price independent of financing.",
+    "finding-missing-trade-separation":
+      "Whether the written price is independent of any trade-in allowance or payoff.",
   };
   const questions = actionable
     .filter((finding) => finding.unresolvedCondition)
@@ -31,6 +37,16 @@ export function buildClarificationDraft(
   const messageParts = [
     `Hello, I’m reviewing the written terms for ${snapshot.reference}.`,
   ];
+
+  if (actionable.length === 0) {
+    return clarificationDraftSchema.parse({
+      id: options.id ?? "draft-initial-demo",
+      relatedFindingIds: [],
+      message: `${messageParts[0]}\n\nThe supplied terms currently reconcile as documented, so TermsTrail has no unresolved clarification question. No message has been sent.`,
+      generatedBy: "deterministic",
+      deliveryState: "not_sent",
+    });
+  }
 
   if (
     unexplained !== null &&

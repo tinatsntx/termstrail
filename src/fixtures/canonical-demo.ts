@@ -1,6 +1,7 @@
 import { buildClarificationDraft } from "../domain/clarification";
 import { reconcileDeal } from "../domain/reconcile";
 import { buildTrailRevision } from "../domain/revision";
+import committedEvaluationReport from "../../public/evaluation-results.json";
 import type {
   ClarificationDraft,
   DealSnapshot,
@@ -9,6 +10,10 @@ import type {
   TrailRevision,
 } from "../domain/schema";
 import type { ExtractionProvider } from "../providers/extraction-provider";
+import type {
+  EvaluationMetric,
+  OfflineEvaluationReport,
+} from "../evaluation/runner";
 import { MockExtractionProvider } from "../providers/mock-provider";
 import {
   canonicalDeal,
@@ -37,7 +42,18 @@ export interface CanonicalDemo {
   clarificationDraft: ClarificationDraft;
   groundTruth: typeof canonicalGroundTruth;
   response: CanonicalResponseDemo;
+  evaluation: {
+    fixtureCount: number;
+    measuredAt: string;
+    metrics: EvaluationMetric[];
+    knownFailures: string[];
+    limitations: string[];
+    liveEvaluation: OfflineEvaluationReport["liveEvaluation"];
+  };
 }
+
+const evaluationReport =
+  committedEvaluationReport as unknown as OfflineEvaluationReport;
 
 export async function buildCanonicalResponseDemo(options: {
   previousSnapshot: DealSnapshot;
@@ -88,5 +104,13 @@ export async function buildCanonicalDemo(): Promise<CanonicalDemo> {
       previousExtractions: extractions,
       provider,
     }),
+    evaluation: {
+      fixtureCount: evaluationReport.fixtureCount,
+      measuredAt: evaluationReport.measuredAt,
+      metrics: Object.values(evaluationReport.metrics),
+      knownFailures: evaluationReport.knownFailures,
+      limitations: evaluationReport.limitations,
+      liveEvaluation: evaluationReport.liveEvaluation,
+    },
   };
 }

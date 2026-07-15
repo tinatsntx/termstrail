@@ -271,6 +271,11 @@ function buildFindings(
     ...claimsFor(claims, "incentive_treatment"),
     ...claimsFor(claims, "incentive_eligibility"),
   ];
+  const incentiveClaim = firstClaim(claims, "incentive");
+  const incentiveEligibilityClaim = claimsFor(
+    claims,
+    "incentive_eligibility",
+  ).find((claim) => !claim.unresolved);
   const chargeClaims = claims.filter((claim) =>
     [
       "dealer_fee",
@@ -294,6 +299,12 @@ function buildFindings(
     : undefined;
   const aprClaim = claimsFor(claims, "apr").find((claim) => !claim.unresolved);
   const termClaim = claimsFor(claims, "finance_term").find(
+    (claim) => !claim.unresolved,
+  );
+  const cashSeparationClaim = claimsFor(claims, "cash_price_separation").find(
+    (claim) => !claim.unresolved,
+  );
+  const tradeSeparationClaim = claimsFor(claims, "trade_separation").find(
     (claim) => !claim.unresolved,
   );
   const arithmeticClaims = claims.filter((claim) =>
@@ -489,6 +500,57 @@ function buildFindings(
     });
   }
 
+  if (incentiveClaim && !incentiveEligibilityClaim) {
+    findings.push({
+      id: "finding-missing-incentive-eligibility",
+      category: "missing",
+      severity: "critical",
+      title: "Incentive eligibility is missing",
+      detail:
+        "An incentive is included, but no supplied source states who qualifies for it.",
+      evidence: [],
+      triggerEvidence: evidenceFor([incentiveClaim]),
+      missingReason:
+        "No resolved incentive-eligibility field was present in the supplied extractions.",
+      searchedSourceIds: sourceIds,
+      unresolvedCondition: true,
+    });
+  }
+
+  if (priceClaims.length > 0 && !cashSeparationClaim) {
+    findings.push({
+      id: "finding-missing-cash-separation",
+      category: "missing",
+      severity: "critical",
+      title: "Cash-price separation is missing",
+      detail:
+        "The written price does not state whether it is independent of financing terms.",
+      evidence: [],
+      triggerEvidence: evidenceFor([priceClaims[0]]),
+      missingReason:
+        "No resolved cash-price-separation field was present in the supplied extractions.",
+      searchedSourceIds: sourceIds,
+      unresolvedCondition: true,
+    });
+  }
+
+  if (priceClaims.length > 0 && !tradeSeparationClaim) {
+    findings.push({
+      id: "finding-missing-trade-separation",
+      category: "missing",
+      severity: "critical",
+      title: "Trade-in separation is missing",
+      detail:
+        "The written price does not state whether it is independent of a trade allowance or payoff.",
+      evidence: [],
+      triggerEvidence: evidenceFor([priceClaims[0]]),
+      missingReason:
+        "No resolved trade-separation field was present in the supplied extractions.",
+      searchedSourceIds: sourceIds,
+      unresolvedCondition: true,
+    });
+  }
+
   if (paymentClaim && !aprClaim) {
     findings.push({
       id: "finding-missing-apr",
@@ -647,15 +709,21 @@ export function reconcileDeal(
   const unresolvedConditionCount = findings.filter(
     (finding) => finding.unresolvedCondition,
   ).length;
+  const hasResolvedClaim = (...fields: EvidenceClaim["field"][]) =>
+    claims.some((claim) => fields.includes(claim.field) && !claim.unresolved);
+  const hasResolvedStatedTotal = claims.some(
+    (claim) => claim.arithmeticRole === "stated_total" && !claim.unresolved,
+  );
 
   const criticalBaselineMissing =
-    !componentClaims.some((claim) => claim.field === "selling_price") ||
-    statedTotalCents === null ||
-    !firstClaim(claims, "price_basis") ||
-    !firstClaim(claims, "cash_price_separation") ||
-    !firstClaim(claims, "trade_separation") ||
-    (firstClaim(claims, "incentive") !== undefined &&
-      firstClaim(claims, "incentive_eligibility") === undefined);
+    !hasResolvedClaim("vehicle_identity", "vehicle_reference") ||
+    !hasResolvedClaim("selling_price") ||
+    !hasResolvedStatedTotal ||
+    !hasResolvedClaim("price_basis") ||
+    !hasResolvedClaim("cash_price_separation") ||
+    !hasResolvedClaim("trade_separation") ||
+    (hasResolvedClaim("incentive") &&
+      !hasResolvedClaim("incentive_eligibility"));
   const hasMaterialGap =
     unexplainedCents !== null &&
     Math.abs(unexplainedCents) > RECONCILIATION_TOLERANCE_CENTS;

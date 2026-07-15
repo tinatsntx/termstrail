@@ -5,6 +5,7 @@
 - Live calls made: **0**
 - Paid evaluation runs made: **0**
 - CI live-call allowance: **0**
+- Offline synthetic fixtures measured: **20**
 - Default local live-call cap: **1**, still requiring explicit enablement and
   authorization
 
@@ -27,6 +28,7 @@ afterward. The stricter call cap is enforced independently.
 
 Pricing reference: <https://developers.openai.com/api/docs/models/gpt-5.6-sol>
 
-A broad smoke set or full live evaluation requires an explicit user-approved
-call or spend cap. Refreshing the interface or adding an unrelated response must
-not reprocess unchanged content in the active session.
+The committed twenty-fixture report costs $0 and is checked in CI. A small live
+smoke set, broad smoke set, or full live evaluation requires an explicit
+user-approved call or spend cap. Refreshing the interface or adding an unrelated
+response must not reprocess unchanged content in the active session.

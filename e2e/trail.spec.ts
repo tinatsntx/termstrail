@@ -1,4 +1,21 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+async function expectNoSeriousAccessibilityViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(
+    results.violations
+      .filter((violation) =>
+        ["critical", "serious"].includes(violation.impact ?? ""),
+      )
+      .map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        targets: violation.nodes.map((node) => node.target),
+      })),
+  ).toEqual([]);
+}
 
 test("a clarification response becomes an evidence-linked revised trail", async ({
   page,
@@ -11,6 +28,7 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   });
 
   await page.goto("/");
+  await expectNoSeriousAccessibilityViolations(page);
   await page.getByRole("button", { name: "Open the Ridgeway sample" }).click();
 
   const result = page.getByRole("region", {
@@ -32,6 +50,7 @@ test("a clarification response becomes an evidence-linked revised trail", async 
     .getByRole("button", { name: "Add fictional dealer response" })
     .click();
 
+  await expect(page.getByRole("status")).toContainText("Adding response");
   await expect(page.getByRole("status")).toContainText("Trail recalculated");
   await expect(
     page.getByRole("button", { name: /ridgeway-written-response\.txt/i }),
@@ -89,6 +108,37 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   expect(revisedDraft).toContain("vehicle service contract");
   expect(revisedDraft).not.toContain("$0 difference");
   expect(liveRequests).toEqual([]);
+
+  const evaluationToggle = page.getByRole("button", {
+    name: "Evaluation · 20 fixtures",
+  });
+  await evaluationToggle.click();
+  const evaluation = page.locator("#evaluation-drawer");
+  const closeEvaluation = evaluation.getByRole("button", {
+    name: "Close evaluation",
+  });
+  const reportLink = evaluation.getByRole("link", {
+    name: "Open machine-readable results",
+  });
+  await expect(closeEvaluation).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(reportLink).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(closeEvaluation).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(evaluation).toBeHidden();
+  await expect(evaluationToggle).toBeFocused();
+
+  await evaluationToggle.click();
+  await expect(evaluation).toContainText("20 synthetic fixtures");
+  await expect(evaluation).toContainText("99.7%");
+  await expect(evaluation).toContainText("97.44%");
+  await expect(evaluation).toContainText("mock-misses-apr");
+  await expect(evaluation).toContainText("Live evaluation not run");
+  await expect(reportLink).toHaveAttribute("href", "/evaluation-results.json");
+  await expectNoSeriousAccessibilityViolations(page);
+  await closeEvaluation.click();
+  await expect(evaluationToggle).toBeFocused();
 
   await page.getByRole("button", { name: "TermsTrail" }).click();
   await page.getByRole("button", { name: "Open the Ridgeway sample" }).click();

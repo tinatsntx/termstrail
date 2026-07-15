@@ -12,9 +12,10 @@ decides.**
 
 ## Current build status
 
-The no-login offline vertical slice is runnable. One click opens the fictional
-Ridgeway Motors case, where committed mock extractions feed schema validation
-and deterministic TypeScript. The result is derived—not display-only:
+The no-login product and measured offline evaluation are runnable. One click
+opens the fictional Ridgeway Motors case, where committed mock extractions feed
+schema validation and deterministic TypeScript. The result is derived—not
+display-only:
 
 ```text
 REVIEW REQUIRED
@@ -45,9 +46,16 @@ acceptable, records the $599-to-$629
 payment change, and asks only for the APR and service-contract optionality that
 remain absent.
 
+The Evaluation drawer presents the committed twenty-fixture results, target
+comparisons, limitations, and the deliberately visible `mock-misses-apr`
+failure. Measured offline results include 100% structured validity and
+arithmetic correctness, 99.7% critical-field accuracy, 97.44% finding precision,
+100% finding recall, and 100% source and clarification linkage. These synthetic
+mock-provider scores do not claim live-model or OCR accuracy.
+
 Mission evidence and remaining work are tracked in
-[`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md). The full twenty-fixture
-evaluation targets remain unmeasured until M4.
+[`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md), with methodology and exact
+counts in [`docs/EVALUATION.md`](docs/EVALUATION.md).
 
 The bounded GPT-5.6 integration is also implemented behind an explicit local
 opt-in. It accepts synthetic pasted text, PDF, JPEG, and PNG input through a
@@ -75,10 +83,18 @@ Choose **Open the Ridgeway sample** to run the canonical evidence trail.
 npm run ci
 ```
 
-This runs formatting, linting, strict TypeScript checks, unit tests, a
-production build, and the critical Chromium workflow without an OpenAI key or
+This runs formatting, linting, strict TypeScript checks, unit tests, a freshness
+check of the committed evaluation report, production build, and the critical
+Chromium workflow—including critical/serious Axe checks—without an OpenAI key or
 paid model call. Install the local browser runtime once with
 `npx playwright install chromium` if needed.
+
+Run or inspect the deterministic evaluation independently:
+
+```bash
+npm run eval
+npm run eval:check
+```
 
 ## Optional live integration
 
@@ -114,10 +130,12 @@ bounded synthetic source
 ```
 
 The test suite covers the required structured types, currency parsing, discount
-signs, itemized sums, exact initial and revised results, source-reference
-resolution, missing-evidence semantics, immutable prior evidence, revision
-bucketing, provider-call reuse, live-path failure behavior, and the complete
-browser workflow.
+signs, itemized sums, exact initial and revised results, twenty-fixture measured
+evaluation, source-reference resolution, missing-evidence semantics, immutable
+prior evidence, revision bucketing, provider-call reuse, live-path failure
+behavior, accessibility, loading state, and the complete browser workflow. The
+Evaluation drawer also traps keyboard focus while open, closes with Escape, and
+returns focus to its trigger.
 
 ## Repository boundaries
 

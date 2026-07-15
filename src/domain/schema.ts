@@ -377,7 +377,7 @@ export const trailRevisionSchema = z
 export const clarificationDraftSchema = z
   .object({
     id: z.string().regex(/^draft-[a-z0-9-]+$/),
-    relatedFindingIds: z.array(findingSchema.shape.id).min(1),
+    relatedFindingIds: z.array(findingSchema.shape.id),
     message: z.string().min(1).max(2_000),
     generatedBy: z.literal("deterministic"),
     deliveryState: z.literal("not_sent"),

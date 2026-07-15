@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatCurrency } from "@/domain/currency";
 import type { EvidenceLink, Finding } from "@/domain/schema";
@@ -28,6 +28,11 @@ function displaySignedCurrency(amountCents: number): string {
 export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
   const [launched, setLaunched] = useState(false);
   const [responseAdded, setResponseAdded] = useState(false);
+  const [responseLoading, setResponseLoading] = useState(false);
+  const [evaluationOpen, setEvaluationOpen] = useState(false);
+  const evaluationToggleRef = useRef<HTMLButtonElement>(null);
+  const evaluationDrawerRef = useRef<HTMLElement>(null);
+  const evaluationCloseRef = useRef<HTMLButtonElement>(null);
   const [selectedFinding, setSelectedFinding] = useState<Finding>(
     () =>
       demo.snapshot.findings.find(
@@ -44,6 +49,48 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
         ?.evidence.at(-1) ?? null,
   );
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!evaluationOpen) return;
+
+    const trigger =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : evaluationToggleRef.current;
+    evaluationCloseRef.current?.focus();
+
+    function handleDrawerKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setEvaluationOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        evaluationDrawerRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleDrawerKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDrawerKeyDown);
+      trigger?.focus();
+    };
+  }, [evaluationOpen]);
 
   const activeSources = responseAdded ? demo.response.sources : demo.sources;
   const snapshot = responseAdded ? demo.response.snapshot : demo.snapshot;
@@ -80,7 +127,10 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
     window.setTimeout(() => setCopied(false), 1800);
   }
 
-  function addResponse() {
+  async function addResponse() {
+    setResponseLoading(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 180));
+
     const changedFinding = demo.response.snapshot.findings.find(
       (finding) => finding.id === "finding-changed-monthly-payment",
     )!;
@@ -91,6 +141,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
     setSelectedSourceId(demo.response.source.id);
     setSelectedLink(newestLink);
     setCopied(false);
+    setResponseLoading(false);
   }
 
   function resetDemo() {
@@ -101,6 +152,8 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
 
     setLaunched(false);
     setResponseAdded(false);
+    setResponseLoading(false);
+    setEvaluationOpen(false);
     setSelectedFinding(initialFinding);
     setSelectedSourceId("source-demo-worksheet");
     setSelectedLink(linksForFinding(initialFinding).at(-1) ?? null);
@@ -223,6 +276,16 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           <span className="case-reference">{snapshot.reference}</span>
         </div>
         <div className="header-meta">
+          <button
+            className="evaluation-toggle"
+            type="button"
+            ref={evaluationToggleRef}
+            aria-expanded={evaluationOpen}
+            aria-controls="evaluation-drawer"
+            onClick={() => setEvaluationOpen((open) => !open)}
+          >
+            Evaluation · {demo.evaluation.fixtureCount} fixtures
+          </button>
           <span className="synthetic-badge">Synthetic demonstration</span>
           <span className="mode-pill compact">
             <span aria-hidden="true" /> Mock provider
@@ -259,7 +322,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
 
           <div
             className="source-tabs"
-            role="list"
+            role="group"
             aria-label="Synthetic sources"
           >
             {activeSources.map((source) => (
@@ -571,7 +634,13 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           >
             <div className="section-heading-row">
               <h3>Fictional dealer response</h3>
-              <span>{responseAdded ? "Added" : "Ready to review"}</span>
+              <span>
+                {responseAdded
+                  ? "Added"
+                  : responseLoading
+                    ? "Adding"
+                    : "Ready to review"}
+              </span>
             </div>
             <p>
               It identifies the $2,220 as a service contract, makes the
@@ -587,10 +656,19 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
                 className="add-response-button"
                 type="button"
                 onClick={addResponse}
+                disabled={responseLoading}
+                aria-busy={responseLoading}
               >
-                Add fictional dealer response
+                {responseLoading
+                  ? "Adding response…"
+                  : "Add fictional dealer response"}
               </button>
             )}
+            {responseLoading ? (
+              <div className="response-status loading" role="status">
+                Adding response · Recalculating trail
+              </div>
+            ) : null}
           </section>
         </aside>
       </div>
@@ -602,6 +680,109 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           contract advice.
         </span>
       </footer>
+
+      {evaluationOpen ? (
+        <aside
+          className="evaluation-drawer"
+          id="evaluation-drawer"
+          ref={evaluationDrawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="evaluation-title"
+        >
+          <div className="evaluation-drawer-header">
+            <div>
+              <p className="eyebrow">Measured offline evaluation</p>
+              <h2 id="evaluation-title">
+                {demo.evaluation.fixtureCount} synthetic fixtures
+              </h2>
+            </div>
+            <button
+              type="button"
+              ref={evaluationCloseRef}
+              aria-label="Close evaluation"
+              onClick={() => setEvaluationOpen(false)}
+            >
+              ×
+            </button>
+          </div>
+
+          <p className="evaluation-intro">
+            Committed ground truth, mock-provider outputs, and deterministic
+            reconciliation measured on {demo.evaluation.measuredAt.slice(0, 10)}
+            . No paid call is part of these results.
+          </p>
+
+          <div className="evaluation-metrics" aria-label="Evaluation metrics">
+            {demo.evaluation.metrics.map((metric) => (
+              <div key={metric.label}>
+                <strong>{metric.percent}%</strong>
+                <span>{metric.label}</span>
+                <small>
+                  {metric.numerator}/{metric.denominator} · target{" "}
+                  {metric.target}
+                </small>
+              </div>
+            ))}
+          </div>
+
+          <section className="evaluation-section">
+            <div className="section-heading-row">
+              <h3>Known failure</h3>
+              <span>{demo.evaluation.knownFailures.length} reported</span>
+            </div>
+            <p>{demo.evaluation.knownFailures[0]}</p>
+          </section>
+
+          <section className="evaluation-section">
+            <div className="section-heading-row">
+              <h3>Hardened states</h3>
+              <span>Test-backed</span>
+            </div>
+            <ul className="hardening-list">
+              <li>
+                <strong>Loading</strong>
+                <span>
+                  Response input announces progress and blocks duplicates.
+                </span>
+              </li>
+              <li>
+                <strong>Malformed file</strong>
+                <span>
+                  Signature, size, and page checks reject before transport.
+                </span>
+              </li>
+              <li>
+                <strong>Provider refusal</strong>
+                <span>
+                  No finding is fabricated; a structured safe error returns.
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <section className="evaluation-section">
+            <div className="section-heading-row">
+              <h3>Scope limits</h3>
+              <span>Published with results</span>
+            </div>
+            <ul>
+              {demo.evaluation.limitations.slice(0, 3).map((limitation) => (
+                <li key={limitation}>{limitation}</li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="live-evaluation-state">
+            <strong>Live evaluation not run</strong>
+            <span>{demo.evaluation.liveEvaluation.reason}</span>
+          </div>
+
+          <a className="evaluation-report-link" href="/evaluation-results.json">
+            Open machine-readable results
+          </a>
+        </aside>
+      ) : null}
     </main>
   );
 }

@@ -141,6 +141,37 @@ describe("deterministic canonical reconciliation", () => {
     ).toBe(true);
   });
 
+  it.each([
+    ["vehicle identity", ["vehicle_identity", "vehicle_reference"]],
+    ["selling price", ["selling_price"]],
+    ["price basis", ["price_basis"]],
+    ["stated total", ["stated_total"]],
+    ["cash-price separation", ["cash_price_separation"]],
+    ["trade separation", ["trade_separation"]],
+    ["incentive eligibility", ["incentive_eligibility"]],
+  ] as const)(
+    "keeps the quote not comparable when critical %s claims are unresolved",
+    (_label, fields) => {
+      const changedExtractions = structuredClone(canonicalExtractions);
+      for (const extraction of changedExtractions) {
+        for (const claim of extraction.claims) {
+          if ((fields as readonly string[]).includes(claim.field)) {
+            claim.unresolved = true;
+          }
+        }
+      }
+
+      const snapshot = reconcileDeal(
+        canonicalDeal,
+        canonicalSources,
+        changedExtractions,
+      );
+
+      expect(snapshot.status).toBe("not_comparable_yet");
+      expect(snapshot.statusReason).toContain("critical baseline term");
+    },
+  );
+
   it("rejects missing-information provenance that names a source outside the trail", async () => {
     const { snapshot } = await buildCanonicalDemo();
     const changed = structuredClone(snapshot);
