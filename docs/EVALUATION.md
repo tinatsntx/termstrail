@@ -49,6 +49,16 @@ behavior inspectable without pretending a paid model was exercised. The Chromium
 workflow activates both states and asserts that neither makes a request to
 `/api/live-extract`.
 
-Live evaluation status is `not_run_protected`: a small synthetic smoke set and
-any broader live extraction evaluation remain separately authorized,
-credentialed, and cost-bounded actions. No paid call is permitted in CI.
+The original live qualification status remains
+`stopped_on_additional_fixture_failure`. Three paid synthetic requests were
+made: the first hero failed closed at canonical validation, the corrected hero
+passed every gate, and the vague-message case was schema/evidence-valid but
+failed expected monetary normalization. No unsupported claim was found, and no
+later suite fixture ran.
+
+One separately authorized post-stop v3 correction request reran only the
+vague-message fixture. It returned exact cent values with source conditions,
+passed all six gates, and cost an estimated $0.01952000. The broader live suite
+was not resumed. This narrow result does not change the scope of the twenty-case
+offline metrics above; see `docs/LIVE_AI_QUALIFICATION.md`. CI permits zero paid
+calls, and no further provider request is authorized.

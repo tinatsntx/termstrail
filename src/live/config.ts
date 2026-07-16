@@ -1,7 +1,8 @@
 import { LiveExtractionError } from "./errors";
 
 export const DEFAULT_LIVE_MODEL = "gpt-5.6";
-export const LIVE_MAX_OUTPUT_TOKENS = 3_000;
+export const LIVE_MAX_OUTPUT_TOKENS = 2_500;
+export const LIVE_MIN_OUTPUT_TOKENS = 256;
 export const DEFAULT_RUN_LOG_PATH = ".termstrail/live-runs.jsonl";
 
 export interface LiveAiConfig {
@@ -36,6 +37,24 @@ function parseOptionalUsd(value: string | undefined) {
     throw new LiveExtractionError(
       "invalid_live_config",
       "The live spend cap must be a positive amount no greater than 1000 USD.",
+    );
+  }
+  return parsed;
+}
+
+function parseMaxOutputTokens(value: string | undefined) {
+  if (value === undefined || value.trim() === "") {
+    return LIVE_MAX_OUTPUT_TOKENS;
+  }
+  const parsed = Number(value);
+  if (
+    !Number.isInteger(parsed) ||
+    parsed < LIVE_MIN_OUTPUT_TOKENS ||
+    parsed > LIVE_MAX_OUTPUT_TOKENS
+  ) {
+    throw new LiveExtractionError(
+      "invalid_live_config",
+      `The live output cap must be an integer from ${LIVE_MIN_OUTPUT_TOKENS} through ${LIVE_MAX_OUTPUT_TOKENS}.`,
     );
   }
   return parsed;
@@ -88,7 +107,9 @@ export function loadLiveAiConfig(
     model,
     maxCalls: parsePositiveInteger(environment.TERMS_TRAIL_MAX_LIVE_CALLS, 1),
     maxUsd: parseOptionalUsd(environment.TERMS_TRAIL_MAX_LIVE_USD),
-    maxOutputTokens: LIVE_MAX_OUTPUT_TOKENS,
+    maxOutputTokens: parseMaxOutputTokens(
+      environment.TERMS_TRAIL_MAX_OUTPUT_TOKENS,
+    ),
     runLogPath: DEFAULT_RUN_LOG_PATH,
   };
 }

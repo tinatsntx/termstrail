@@ -80,6 +80,13 @@ One deliberately visible mock extraction miss prevents a falsely perfect story.
 These are synthetic offline measurements, not a claim about live-model or OCR
 accuracy.
 
+A separate protected synthetic qualification used three GPT-5.6 requests. The
+corrected hero passed every gate and is available as a labeled recorded replay;
+the next sparse-message case exposed a cent-normalization miss and stopped the
+suite. One later, separately authorized request verified the narrow v3
+correction on that fixture. The broader suite was not resumed, so do not present
+this as a completed live evaluation.
+
 ## Gallery order
 
 1. Landing screen

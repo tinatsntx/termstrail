@@ -8,8 +8,15 @@ const supplementalSourceFiles = [
   "package.json",
   "package-lock.json",
   "public/evaluation-results.json",
+  "requirements-live-fixtures.txt",
   "scripts/capture-submission.ts",
+  "scripts/generate-live-qualification-fixtures.py",
+  "scripts/live-correction-check.ts",
+  "scripts/live-qualification.ts",
+  "scripts/materialize-live-correction.ts",
+  "scripts/materialize-live-qualification.ts",
   "scripts/submission-fingerprint.ts",
+  "scripts/write-v3-correction-contract.ts",
   "tsconfig.json",
 ] as const;
 
@@ -34,6 +41,7 @@ export function sha256Hex(data: Uint8Array | string) {
 export async function createSubmissionSourceFingerprint(root: string) {
   const absoluteFiles = [
     ...(await listFilesRecursively(join(root, "src"))),
+    ...(await listFilesRecursively(join(root, "evals", "live"))),
     ...supplementalSourceFiles.map((path) => join(root, path)),
   ];
   const files = absoluteFiles

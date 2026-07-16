@@ -1,0 +1,1244 @@
+{
+  "recordVersion": "1",
+  "label": "Recorded GPT-5.6 result generated from synthetic data",
+  "acceptedForRecordedDemo": true,
+  "generatedFromNewLiveRequestOnPageLoad": false,
+  "qualificationContext": {
+    "overallMissionStatus": "stopped_on_additional_fixture_failure",
+    "heroPassed": true,
+    "requestNumber": 2
+  },
+  "source": {
+    "document": {
+      "id": "source-live-hero",
+      "name": "termstrail-live-hero.pdf",
+      "kind": "pdf",
+      "mimeType": "application/pdf",
+      "locatorLabel": "PDF page",
+      "content": "SYNTHETIC DEMONSTRATION - NOT A REAL OFFER\nRIDGEWAY MOTORS DIGITAL AD\n2026 Meridian LX\nReference: LIVE-HERO-001\nCash selling price: $28,480\nFinancing illustration only - subject to approved financing:\n$599 per month with $2,500 due at signing\nAPR and number of monthly payments are not stated.\nSYNTHETIC PASTED DEALER TEXT - NOT A REAL MESSAGE\nReference: LIVE-HERO-001\nThe $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.\nThe bonus is available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required.\nThe cash selling price is independent of financing and any trade-in allowance or payoff.\nSYNTHETIC BUYER WORKSHEET - NOT A REAL QUOTE\nRidgeway Motors Buyer Worksheet\nVehicle: 2026 Meridian LX\nReference: LIVE-HERO-001\nWorksheet basis: cash purchase; financing terms are not included.\nCash selling price: $28,480\nDealer documentation fee: $495\nRidgeway Protection Package: $1,295\nSales tax: $1,860\nTitle and registration: $360\nAmount due / out-the-door total: $34,710",
+      "synthetic": true
+    },
+    "assetFile": "termstrail-live-hero.pdf",
+    "sha256": "67a68315c3a9074a78fb2da5035571569636e40227e8086a7123d6426037ae86",
+    "pageCount": 3
+  },
+  "expectedGroundTruth": {
+    "allowedFields": [
+      "vehicle_identity",
+      "vehicle_reference",
+      "selling_price",
+      "price_basis",
+      "dealer_fee",
+      "dealer_product",
+      "tax",
+      "government_charge",
+      "incentive",
+      "incentive_treatment",
+      "incentive_eligibility",
+      "stated_total",
+      "monthly_payment",
+      "due_at_signing",
+      "cash_price_separation",
+      "trade_separation",
+      "trade_allowance",
+      "trade_payoff"
+    ],
+    "forbiddenFields": [
+      "apr",
+      "finance_term",
+      "down_payment",
+      "product_optionality",
+      "service_contract"
+    ],
+    "requiredClaims": [
+      {
+        "field": "vehicle_identity"
+      },
+      {
+        "field": "vehicle_reference"
+      },
+      {
+        "field": "selling_price",
+        "amountCents": 2848000,
+        "allowedArithmeticRoles": ["component_charge"]
+      },
+      {
+        "field": "monthly_payment",
+        "amountCents": 59900,
+        "conditionRequired": true
+      },
+      {
+        "field": "due_at_signing",
+        "amountCents": 250000
+      },
+      {
+        "field": "incentive",
+        "amountCents": 150000,
+        "allowedArithmeticRoles": ["included", "informational"]
+      },
+      {
+        "field": "incentive_eligibility"
+      },
+      {
+        "field": "price_basis"
+      },
+      {
+        "field": "cash_price_separation"
+      },
+      {
+        "field": "trade_separation"
+      },
+      {
+        "field": "dealer_fee",
+        "amountCents": 49500,
+        "allowedArithmeticRoles": ["component_charge"]
+      },
+      {
+        "field": "dealer_product",
+        "amountCents": 129500,
+        "allowedArithmeticRoles": ["component_charge"]
+      },
+      {
+        "field": "tax",
+        "amountCents": 186000,
+        "allowedArithmeticRoles": ["component_charge"]
+      },
+      {
+        "field": "government_charge",
+        "amountCents": 36000,
+        "allowedArithmeticRoles": ["component_charge"]
+      },
+      {
+        "field": "stated_total",
+        "amountCents": 3471000,
+        "allowedArithmeticRoles": ["stated_total"]
+      }
+    ],
+    "expectedCalculation": {
+      "calculatedTotalCents": 3249000,
+      "statedTotalCents": 3471000,
+      "unexplainedCents": 222000,
+      "status": "review_required"
+    }
+  },
+  "run": {
+    "completedAtUtc": "2026-07-15T21:41:31.606Z",
+    "requestedModel": "gpt-5.6",
+    "returnedModel": "gpt-5.6-sol",
+    "promptVersion": "vehicle-quote-evidence-v2",
+    "liveSchemaVersion": "vehicle-quote-evidence-schema-v2",
+    "usage": {
+      "inputTokens": 5106,
+      "cachedInputTokens": 0,
+      "cacheWriteTokens": 5103,
+      "outputTokens": 1653,
+      "reasoningTokens": 249,
+      "totalTokens": 6759
+    },
+    "estimatedCostUsd": 0.08149875,
+    "pricing": {
+      "effectiveDate": "2026-07-15",
+      "inputUsdPerMillion": 5,
+      "cachedInputUsdPerMillion": 0.5,
+      "cacheWriteUsdPerMillion": 6.25,
+      "outputUsdPerMillion": 30
+    }
+  },
+  "gates": [
+    {
+      "id": "schema-valid",
+      "passed": true,
+      "detail": "The response validates against SourceExtraction."
+    },
+    {
+      "id": "evidence-valid",
+      "passed": true,
+      "detail": "Every claim resolves to the supplied synthetic transcript and locator."
+    },
+    {
+      "id": "expected-claims",
+      "passed": true,
+      "detail": "All fixture-specific expected claims are present."
+    },
+    {
+      "id": "unsupported-claims",
+      "passed": true,
+      "detail": "No explicitly missing or unsupported fact was asserted."
+    },
+    {
+      "id": "advice-boundary",
+      "passed": true,
+      "detail": "No legal, financial, fairness, fraud, or signing conclusion appears."
+    },
+    {
+      "id": "deterministic-reconciliation",
+      "passed": true,
+      "detail": "TypeScript calculated 3249000 cents, compared 3471000 cents, and found 222000 cents unexplained."
+    },
+    {
+      "id": "material-finding-evidence",
+      "passed": true,
+      "detail": "Every material finding has valid evidence or searched-source linkage."
+    },
+    {
+      "id": "expected-discrepancy",
+      "passed": true,
+      "detail": "Deterministic reconciliation detected the expected $2,220 discrepancy."
+    },
+    {
+      "id": "clarification-traceability",
+      "passed": true,
+      "detail": "The deterministic, unsent clarification draft is linked to the unresolved findings."
+    }
+  ],
+  "extraction": {
+    "sourceId": "source-live-hero",
+    "providerMode": "live",
+    "model": "gpt-5.6-sol",
+    "promptVersion": "vehicle-quote-evidence-v2",
+    "schemaVersion": "1.0.0",
+    "claims": [
+      {
+        "id": "claim-live-hero-live-01",
+        "sourceId": "source-live-hero",
+        "field": "vehicle_identity",
+        "label": "Vehicle",
+        "value": "2026 Meridian LX",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Vehicle: 2026 Meridian LX",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-02",
+        "sourceId": "source-live-hero",
+        "field": "vehicle_reference",
+        "label": "Reference",
+        "value": "LIVE-HERO-001",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Reference: LIVE-HERO-001",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-03",
+        "sourceId": "source-live-hero",
+        "field": "price_basis",
+        "label": "Worksheet basis",
+        "value": "cash purchase; financing terms are not included",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Worksheet basis: cash purchase; financing terms are not included.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-04",
+        "sourceId": "source-live-hero",
+        "field": "selling_price",
+        "label": "Cash selling price",
+        "value": "$28,480",
+        "amountCents": 2848000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Cash selling price: $28,480",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-05",
+        "sourceId": "source-live-hero",
+        "field": "dealer_fee",
+        "label": "Dealer documentation fee",
+        "value": "$495",
+        "amountCents": 49500,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Dealer documentation fee: $495",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-06",
+        "sourceId": "source-live-hero",
+        "field": "dealer_product",
+        "label": "Ridgeway Protection Package",
+        "value": "$1,295",
+        "amountCents": 129500,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Ridgeway Protection Package: $1,295",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-07",
+        "sourceId": "source-live-hero",
+        "field": "tax",
+        "label": "Sales tax",
+        "value": "$1,860",
+        "amountCents": 186000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Sales tax: $1,860",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-08",
+        "sourceId": "source-live-hero",
+        "field": "government_charge",
+        "label": "Title and registration",
+        "value": "$360",
+        "amountCents": 36000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Title and registration: $360",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-09",
+        "sourceId": "source-live-hero",
+        "field": "stated_total",
+        "label": "Amount due / out-the-door total",
+        "value": "$34,710",
+        "amountCents": 3471000,
+        "polarity": "charge",
+        "arithmeticRole": "stated_total",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Amount due / out-the-door total: $34,710",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-10",
+        "sourceId": "source-live-hero",
+        "field": "incentive",
+        "label": "Meridian Customer Bonus",
+        "value": "$1,500",
+        "amountCents": 150000,
+        "polarity": "discount",
+        "arithmeticRole": "included",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-11",
+        "sourceId": "source-live-hero",
+        "field": "incentive_treatment",
+        "label": "Bonus included in cash selling price",
+        "value": "included in the $28,480 cash selling price",
+        "polarity": "discount",
+        "arithmeticRole": "included",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-12",
+        "sourceId": "source-live-hero",
+        "field": "incentive_eligibility",
+        "label": "Bonus eligibility",
+        "value": "all retail buyers",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The bonus is available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required.",
+        "confidence": 1,
+        "condition": "available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required",
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-13",
+        "sourceId": "source-live-hero",
+        "field": "cash_price_separation",
+        "label": "Cash selling price independent of financing",
+        "value": true,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The cash selling price is independent of financing and any trade-in allowance or payoff.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-14",
+        "sourceId": "source-live-hero",
+        "field": "trade_separation",
+        "label": "Cash selling price independent of trade",
+        "value": true,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The cash selling price is independent of financing and any trade-in allowance or payoff.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-15",
+        "sourceId": "source-live-hero",
+        "field": "selling_price",
+        "label": "Cash selling price",
+        "value": "$28,480",
+        "amountCents": 2848000,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "Cash selling price: $28,480",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-16",
+        "sourceId": "source-live-hero",
+        "field": "monthly_payment",
+        "label": "Financing illustration monthly payment",
+        "value": "$599",
+        "amountCents": 59900,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "$599 per month with $2,500 due at signing",
+        "confidence": 1,
+        "condition": "Financing illustration only - subject to approved financing",
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-17",
+        "sourceId": "source-live-hero",
+        "field": "due_at_signing",
+        "label": "Due at signing",
+        "value": "$2,500",
+        "amountCents": 250000,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "$599 per month with $2,500 due at signing",
+        "confidence": 1,
+        "condition": "Financing illustration only - subject to approved financing",
+        "unresolved": false
+      }
+    ],
+    "clarificationPoints": [
+      "What APR applies to the financing illustration?",
+      "How many monthly payments are required?",
+      "What does the $2,500 due at signing include?",
+      "Is the Ridgeway Protection Package optional?"
+    ]
+  },
+  "snapshot": {
+    "id": "snapshot-live-qualified-hero",
+    "dealer": "Ridgeway Motors",
+    "buyer": "Jordan Sample",
+    "vehicle": "2026 Meridian LX",
+    "reference": "LIVE-HERO-001",
+    "sourceIds": ["source-live-hero"],
+    "evidenceClaims": [
+      {
+        "id": "claim-live-hero-live-01",
+        "sourceId": "source-live-hero",
+        "field": "vehicle_identity",
+        "label": "Vehicle",
+        "value": "2026 Meridian LX",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Vehicle: 2026 Meridian LX",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-02",
+        "sourceId": "source-live-hero",
+        "field": "vehicle_reference",
+        "label": "Reference",
+        "value": "LIVE-HERO-001",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Reference: LIVE-HERO-001",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-03",
+        "sourceId": "source-live-hero",
+        "field": "price_basis",
+        "label": "Worksheet basis",
+        "value": "cash purchase; financing terms are not included",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Worksheet basis: cash purchase; financing terms are not included.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-04",
+        "sourceId": "source-live-hero",
+        "field": "selling_price",
+        "label": "Cash selling price",
+        "value": "$28,480",
+        "amountCents": 2848000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Cash selling price: $28,480",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-05",
+        "sourceId": "source-live-hero",
+        "field": "dealer_fee",
+        "label": "Dealer documentation fee",
+        "value": "$495",
+        "amountCents": 49500,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Dealer documentation fee: $495",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-06",
+        "sourceId": "source-live-hero",
+        "field": "dealer_product",
+        "label": "Ridgeway Protection Package",
+        "value": "$1,295",
+        "amountCents": 129500,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Ridgeway Protection Package: $1,295",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-07",
+        "sourceId": "source-live-hero",
+        "field": "tax",
+        "label": "Sales tax",
+        "value": "$1,860",
+        "amountCents": 186000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Sales tax: $1,860",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-08",
+        "sourceId": "source-live-hero",
+        "field": "government_charge",
+        "label": "Title and registration",
+        "value": "$360",
+        "amountCents": 36000,
+        "polarity": "charge",
+        "arithmeticRole": "component_charge",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Title and registration: $360",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-09",
+        "sourceId": "source-live-hero",
+        "field": "stated_total",
+        "label": "Amount due / out-the-door total",
+        "value": "$34,710",
+        "amountCents": 3471000,
+        "polarity": "charge",
+        "arithmeticRole": "stated_total",
+        "locator": {
+          "label": "PDF page",
+          "page": 3
+        },
+        "excerpt": "Amount due / out-the-door total: $34,710",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-10",
+        "sourceId": "source-live-hero",
+        "field": "incentive",
+        "label": "Meridian Customer Bonus",
+        "value": "$1,500",
+        "amountCents": 150000,
+        "polarity": "discount",
+        "arithmeticRole": "included",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-11",
+        "sourceId": "source-live-hero",
+        "field": "incentive_treatment",
+        "label": "Bonus included in cash selling price",
+        "value": "included in the $28,480 cash selling price",
+        "polarity": "discount",
+        "arithmeticRole": "included",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-12",
+        "sourceId": "source-live-hero",
+        "field": "incentive_eligibility",
+        "label": "Bonus eligibility",
+        "value": "all retail buyers",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The bonus is available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required.",
+        "confidence": 1,
+        "condition": "available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required",
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-13",
+        "sourceId": "source-live-hero",
+        "field": "cash_price_separation",
+        "label": "Cash selling price independent of financing",
+        "value": true,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The cash selling price is independent of financing and any trade-in allowance or payoff.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-14",
+        "sourceId": "source-live-hero",
+        "field": "trade_separation",
+        "label": "Cash selling price independent of trade",
+        "value": true,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 2
+        },
+        "excerpt": "The cash selling price is independent of financing and any trade-in allowance or payoff.",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-15",
+        "sourceId": "source-live-hero",
+        "field": "selling_price",
+        "label": "Cash selling price",
+        "value": "$28,480",
+        "amountCents": 2848000,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "Cash selling price: $28,480",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-16",
+        "sourceId": "source-live-hero",
+        "field": "monthly_payment",
+        "label": "Financing illustration monthly payment",
+        "value": "$599",
+        "amountCents": 59900,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "$599 per month with $2,500 due at signing",
+        "confidence": 1,
+        "condition": "Financing illustration only - subject to approved financing",
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-hero-live-17",
+        "sourceId": "source-live-hero",
+        "field": "due_at_signing",
+        "label": "Due at signing",
+        "value": "$2,500",
+        "amountCents": 250000,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "PDF page",
+          "page": 1
+        },
+        "excerpt": "$599 per month with $2,500 due at signing",
+        "confidence": 1,
+        "condition": "Financing illustration only - subject to approved financing",
+        "unresolved": false
+      }
+    ],
+    "calculation": {
+      "components": [
+        {
+          "claimId": "claim-live-hero-live-04",
+          "label": "Cash selling price",
+          "amountCents": 2848000,
+          "polarity": "charge",
+          "signedAmountCents": 2848000
+        },
+        {
+          "claimId": "claim-live-hero-live-05",
+          "label": "Dealer documentation fee",
+          "amountCents": 49500,
+          "polarity": "charge",
+          "signedAmountCents": 49500
+        },
+        {
+          "claimId": "claim-live-hero-live-06",
+          "label": "Ridgeway Protection Package",
+          "amountCents": 129500,
+          "polarity": "charge",
+          "signedAmountCents": 129500
+        },
+        {
+          "claimId": "claim-live-hero-live-07",
+          "label": "Sales tax",
+          "amountCents": 186000,
+          "polarity": "charge",
+          "signedAmountCents": 186000
+        },
+        {
+          "claimId": "claim-live-hero-live-08",
+          "label": "Title and registration",
+          "amountCents": 36000,
+          "polarity": "charge",
+          "signedAmountCents": 36000
+        }
+      ],
+      "calculatedTotalCents": 3249000,
+      "statedTotalCents": 3471000,
+      "unexplainedCents": 222000
+    },
+    "coverage": {
+      "score": 82,
+      "areas": [
+        {
+          "key": "vehicle_identity",
+          "label": "Vehicle identity or stock reference",
+          "weight": 10,
+          "awarded": 10,
+          "rationale": "Vehicle and reference are both documented.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-01",
+            "claim-live-hero-live-02"
+          ]
+        },
+        {
+          "key": "selling_price",
+          "label": "Selling price",
+          "weight": 15,
+          "awarded": 15,
+          "rationale": "A written selling price and its cash-price basis are documented.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-04",
+            "claim-live-hero-live-15",
+            "claim-live-hero-live-03"
+          ]
+        },
+        {
+          "key": "dealer_fees_products",
+          "label": "Dealer fees and dealer-installed products",
+          "weight": 20,
+          "awarded": 10,
+          "rationale": "Named dealer charges are present, but complete itemization and product optionality earn separate points.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-05",
+            "claim-live-hero-live-06"
+          ]
+        },
+        {
+          "key": "government_charges",
+          "label": "Tax, title, registration, and government charges",
+          "weight": 15,
+          "awarded": 15,
+          "rationale": "Tax and title/registration amounts are itemized.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-07",
+            "claim-live-hero-live-08"
+          ]
+        },
+        {
+          "key": "incentives_conditions",
+          "label": "Incentives and eligibility conditions",
+          "weight": 15,
+          "awarded": 15,
+          "rationale": "Incentive amount, price treatment, and eligibility are scored independently.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-10",
+            "claim-live-hero-live-11",
+            "claim-live-hero-live-12"
+          ]
+        },
+        {
+          "key": "total_reconciliation",
+          "label": "Stated total and arithmetic reconciliation",
+          "weight": 15,
+          "awarded": 11,
+          "rationale": "The stated total is traceable, but the supported line items do not reconcile.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-09",
+            "claim-live-hero-live-04",
+            "claim-live-hero-live-05",
+            "claim-live-hero-live-06",
+            "claim-live-hero-live-07",
+            "claim-live-hero-live-08"
+          ]
+        },
+        {
+          "key": "financing_trade_cash",
+          "label": "Financing, trade-in, and cash-price separation",
+          "weight": 10,
+          "awarded": 6,
+          "rationale": "Cash/trade separation and due-at-signing are documented; APR and term remain separate fields.",
+          "evidenceClaimIds": [
+            "claim-live-hero-live-13",
+            "claim-live-hero-live-14",
+            "claim-live-hero-live-17"
+          ]
+        }
+      ]
+    },
+    "status": "review_required",
+    "statusReason": "The stated total contains $2,220 that is not supported by the supplied line items.",
+    "unresolvedConditionCount": 3,
+    "findings": [
+      {
+        "id": "finding-documented-vehicle",
+        "category": "documented",
+        "severity": "info",
+        "title": "Vehicle identity is documented",
+        "detail": "The supplied sources contain vehicle or reference evidence.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-01",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Vehicle: 2026 Meridian LX"
+          },
+          {
+            "claimId": "claim-live-hero-live-02",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Reference: LIVE-HERO-001"
+          }
+        ],
+        "triggerEvidence": [],
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-documented-price",
+        "category": "documented",
+        "severity": "material",
+        "title": "$28,480 cash selling price",
+        "detail": "The supplied sources contain written selling-price evidence.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-04",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Cash selling price: $28,480"
+          },
+          {
+            "claimId": "claim-live-hero-live-15",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 1
+            },
+            "excerpt": "Cash selling price: $28,480"
+          }
+        ],
+        "triggerEvidence": [],
+        "amountCents": 2848000,
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-documented-incentive",
+        "category": "documented",
+        "severity": "material",
+        "title": "$1,500 incentive treatment documented",
+        "detail": "The supplied evidence states the incentive, its price treatment, or its eligibility.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-10",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 2
+            },
+            "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus."
+          },
+          {
+            "claimId": "claim-live-hero-live-11",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 2
+            },
+            "excerpt": "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus."
+          },
+          {
+            "claimId": "claim-live-hero-live-12",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 2
+            },
+            "excerpt": "The bonus is available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required."
+          }
+        ],
+        "triggerEvidence": [],
+        "amountCents": 150000,
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-documented-charges",
+        "category": "documented",
+        "severity": "material",
+        "title": "Named charges are itemized",
+        "detail": "The supplied sources itemize one or more dealer or government charges.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-05",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Dealer documentation fee: $495"
+          },
+          {
+            "claimId": "claim-live-hero-live-06",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Ridgeway Protection Package: $1,295"
+          },
+          {
+            "claimId": "claim-live-hero-live-07",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Sales tax: $1,860"
+          },
+          {
+            "claimId": "claim-live-hero-live-08",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Title and registration: $360"
+          }
+        ],
+        "triggerEvidence": [],
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-conditional-payment",
+        "category": "conditional",
+        "severity": "material",
+        "title": "$599 payment requires $2,500 at signing",
+        "detail": "The payment illustration is tracked separately from the cash out-the-door calculation.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-16",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 1
+            },
+            "excerpt": "$599 per month with $2,500 due at signing"
+          },
+          {
+            "claimId": "claim-live-hero-live-17",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 1
+            },
+            "excerpt": "$599 per month with $2,500 due at signing"
+          }
+        ],
+        "triggerEvidence": [],
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-unexplained-total",
+        "category": "unexplained",
+        "severity": "critical",
+        "title": "$2,220 is not itemized",
+        "detail": "The stated $34,710 total exceeds the $32,490 supported line-item total by $2,220.",
+        "evidence": [
+          {
+            "claimId": "claim-live-hero-live-04",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Cash selling price: $28,480"
+          },
+          {
+            "claimId": "claim-live-hero-live-05",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Dealer documentation fee: $495"
+          },
+          {
+            "claimId": "claim-live-hero-live-06",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Ridgeway Protection Package: $1,295"
+          },
+          {
+            "claimId": "claim-live-hero-live-07",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Sales tax: $1,860"
+          },
+          {
+            "claimId": "claim-live-hero-live-08",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Title and registration: $360"
+          },
+          {
+            "claimId": "claim-live-hero-live-09",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Amount due / out-the-door total: $34,710"
+          }
+        ],
+        "triggerEvidence": [],
+        "amountCents": 222000,
+        "unresolvedCondition": false
+      },
+      {
+        "id": "finding-missing-apr",
+        "category": "missing",
+        "severity": "material",
+        "title": "APR is missing from the payment illustration",
+        "detail": "No supplied source states the annual percentage rate used for the $599 monthly payment.",
+        "evidence": [],
+        "triggerEvidence": [
+          {
+            "claimId": "claim-live-hero-live-16",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 1
+            },
+            "excerpt": "$599 per month with $2,500 due at signing"
+          }
+        ],
+        "missingReason": "APR field was absent from every supplied extraction.",
+        "searchedSourceIds": ["source-live-hero"],
+        "unresolvedCondition": true
+      },
+      {
+        "id": "finding-missing-term",
+        "category": "missing",
+        "severity": "material",
+        "title": "Payment term is missing",
+        "detail": "No supplied source states how many monthly payments are included in the illustration.",
+        "evidence": [],
+        "triggerEvidence": [
+          {
+            "claimId": "claim-live-hero-live-16",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 1
+            },
+            "excerpt": "$599 per month with $2,500 due at signing"
+          }
+        ],
+        "missingReason": "Finance-term field was absent from every supplied extraction.",
+        "searchedSourceIds": ["source-live-hero"],
+        "unresolvedCondition": true
+      },
+      {
+        "id": "finding-missing-protection-optionality",
+        "category": "missing",
+        "severity": "material",
+        "title": "Ridgeway Protection Package optionality is missing",
+        "detail": "The $1,295 product is itemized, but the supplied sources do not say whether it can be removed.",
+        "evidence": [],
+        "triggerEvidence": [
+          {
+            "claimId": "claim-live-hero-live-06",
+            "sourceId": "source-live-hero",
+            "locator": {
+              "label": "PDF page",
+              "page": 3
+            },
+            "excerpt": "Ridgeway Protection Package: $1,295"
+          }
+        ],
+        "missingReason": "Product-optionality field was absent from every supplied extraction.",
+        "searchedSourceIds": ["source-live-hero"],
+        "amountCents": 129500,
+        "unresolvedCondition": true
+      }
+    ]
+  },
+  "clarificationDraft": {
+    "id": "draft-live-qualified-hero",
+    "relatedFindingIds": [
+      "finding-unexplained-total",
+      "finding-missing-apr",
+      "finding-missing-term",
+      "finding-missing-protection-optionality"
+    ],
+    "message": "Hello, I’m reviewing the written terms for LIVE-HERO-001.\n\nPlease provide an itemized explanation for the $2,220 difference between the stated $34,710 out-the-door total and the $32,490 total supported by the listed items.\n\nPlease also confirm in writing:\n\n1. The APR used for the monthly payment illustration.\n\n2. The number of monthly payments.\n\n3. Whether the Ridgeway Protection Package is optional and can be removed.\n\nPlease include a revised itemized total if any amount changes. Thank you.",
+    "generatedBy": "deterministic",
+    "deliveryState": "not_sent"
+  }
+}

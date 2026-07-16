@@ -62,10 +62,23 @@ counts in [`docs/EVALUATION.md`](docs/EVALUATION.md).
 The bounded GPT-5.6 integration is also implemented behind an explicit local
 opt-in. It accepts synthetic pasted text, PDF, JPEG, and PNG input through a
 guarded server route, uses strict Structured Outputs, caches unchanged content
-for the active session, coalesces simultaneous identical requests, reserves
-worst-case spend across different concurrent requests, and fails closed on
-partial, unverifiable, or unlogged output. No live call has been made; the
-separately authorized synthetic smoke remains pending.
+for the active session, coalesces simultaneous identical requests, atomically
+reserves whole-batch worst-case call and spend capacity, and fails closed on
+partial, unverifiable, or unlogged output. The original bounded three-request
+synthetic qualification accepted the corrected hero and then stopped on a
+sparse-message cent-normalization miss. A separately authorized one-fixture v3
+correction request later passed every gate; the broader live suite was not
+resumed. The secret-free records are described in
+[`docs/LIVE_AI_QUALIFICATION.md`](docs/LIVE_AI_QUALIFICATION.md).
+
+The private `/synthetic-lab` completes the guarded intake workflow for fictional
+material: it accepts one to four mixed pasted-text, PDF, JPEG/PNG, and
+later-response sources; requires exact synthetic-only confirmation; derives the
+source count on the server; validates the whole batch before atomically
+admitting its unique cache misses; and returns the same evidence-linked
+snapshot, never-sent clarification, and revision structures. The lab remains
+behind the disabled-by-default live boundary and is tested with an intercepted
+route, so no provider call occurs during page load, CI, or the browser journey.
 
 ## Product gallery
 
@@ -118,22 +131,47 @@ npm run capture:submission
 npm run submission:check
 ```
 
-Regenerate and validate the private narrated synthetic demo on Windows (local
-SAPI narration and a full FFmpeg build are required):
+Regenerate and validate the private narrated synthetic demo on Windows (the
+offline base capture uses local SAPI narration and a full FFmpeg build):
 
 ```bash
 npm run capture:video
+npm run voice:reapply -- --from-saved-response
 npm run video:check
 ```
+
+The committed 2:58 release-candidate video replaces that base narration with an
+**AI-generated OpenAI `marin` voice**. It used one separately authorized Speech
+API request; retries were disabled, CI never calls it, and the adjacent Site
+copy must retain the AI-voice disclosure. The Speech response did not include
+exact billable usage, so the manifest records the $0.15 authorization gate—not
+an exact charge or provider-enforced ceiling.
+
+`voice:reapply` contains no OpenAI client. It hash-checks the saved local WAV
+against the committed Speech request contract and can remux that already-paid
+narration onto a fresh offline capture with **0 additional API requests**.
 
 ## Optional live integration
 
 Live extraction is not needed for the demonstration and remains off by default.
 For a separately authorized synthetic smoke case, copy `.env.example` to a local
 `.env.local`, set `TERMS_TRAIL_LIVE_AI=1`, supply a local key, retain a strict
-call or spend cap, and submit multipart data to `POST /api/live-extract`. The
-route rejects real, unsupported, oversized, or over-page-limit material before
-transport. It is unavailable in CI even if a secret is accidentally present.
+call or spend cap, and use `/synthetic-lab` or submit strict multipart data to
+`POST /api/live-trail`. The single-source `POST /api/live-extract` route remains
+available for bounded adapter checks. Both routes reject real, unsupported,
+oversized, or over-page-limit material before transport and stream-enforce the
+request cap even when a size header is missing or forged. They are unavailable
+in CI even if a secret is accidentally present.
+
+The committed PDF and image qualification fixtures can be reproduced with the
+small, pinned Python toolchain in `requirements-live-fixtures.txt`:
+
+```bash
+python -m pip install -r requirements-live-fixtures.txt
+npm run live:fixtures
+```
+
+Fixture regeneration is local-only and makes no API calls.
 
 ## Architecture
 
@@ -169,30 +207,45 @@ GitHub Code Review was triggered.
 GPT-5.6 is integrated only as an optional source interpreter through the
 Responses API and strict Structured Outputs. It is not used for arithmetic,
 Evidence Coverage, status, synthetic copy, or CI. The judge demonstration and
-reported evaluation remain fully offline; live calls made to date: **0**.
+twenty-case reported evaluation remain fully offline. A separate protected
+synthetic qualification used **3** live calls: the corrected hero passed, the
+next representative case exposed a monetary normalization miss, and the original
+suite stopped. One later, separately authorized correction request reran only
+that failed fixture under prompt/schema v3; it passed all six gates for
+**$0.01952000** estimated cost. The broader live suite was not resumed.
+
+Video narration used one additional, separately authorized OpenAI Speech request
+with the pinned `gpt-4o-mini-tts-2025-12-15` snapshot and `marin` voice. That
+request did not run the product extractor. Project totals are now four GPT
+requests plus one Speech request; no further provider request is authorized.
 
 The test suite covers the required structured types, currency parsing, discount
 signs, itemized sums, exact initial and revised results, twenty-fixture measured
 evaluation, source-reference resolution, missing-evidence semantics, immutable
 prior evidence, revision bucketing, provider-call reuse and concurrency,
-live-path failure behavior, runnable offline failure states, accessibility,
-loading state, and the complete browser workflow. The Evaluation drawer also
-traps keyboard focus while open, closes with Escape, and returns focus to its
-trigger.
+live-path failure behavior, bounded multipart parsing, mixed-source intake,
+historical request-provenance reconstruction, runnable offline failure states,
+accessibility, loading state, and both complete browser workflows. The
+Evaluation drawer also traps keyboard focus while open, closes with Escape, and
+returns focus to its trigger.
 
 ## Submission materials
 
 - [Devpost-ready story and submission fields](docs/SUBMISSION_PACKAGE.md)
 - [ChatGPT Site explainer content](docs/CHATGPT_SITE_CONTENT.md)
 - [Three-minute narrated script and capture checklist](docs/VIDEO_SCRIPT.md)
-- [Source-fresh private narrated demo](public/submission/termstrail-demo-draft.mp4)
+- [Private demo with disclosed AI-generated narration](public/submission/termstrail-demo-draft.mp4)
 - [Measured evaluation report](docs/EVALUATION.md)
 - [Verified gallery manifest](docs/ASSET_MANIFEST.md)
 - [Release and protected-action checklist](docs/SUBMISSION_CHECKLIST.md)
+- [Exact secret-free GPT v2 request contract](evals/live/provenance/qualification-v2-request-contract.json)
+- [Exact GPT v3 correction request contract](evals/live/provenance/qualification-v3-correction-request-contract.json)
+- [Sanitized passed GPT v3 correction result](evals/live/v3-correction-result.json)
+- [Exact secret-free OpenAI Speech request contract](evals/live/provenance/openai-voice-request-contract.json)
 
 The app, assets, and copy are prepared privately. Public deployment, repository
-visibility changes, ChatGPT Site publication, video upload, an authorized live
-smoke, and the primary Codex `/feedback` ID remain explicit protected gates.
+visibility changes, ChatGPT Site publication, video upload, any further provider
+request, and the primary Codex `/feedback` ID remain explicit protected gates.
 
 ## Repository boundaries
 

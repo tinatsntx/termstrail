@@ -1,0 +1,349 @@
+{
+  "fixtureVersion": "live-qualification-v1",
+  "fixtures": [
+    {
+      "id": "hero-composite",
+      "category": "hero_multimodal_bundle",
+      "source": {
+        "id": "source-live-hero",
+        "name": "termstrail-live-hero.pdf",
+        "kind": "pdf",
+        "mimeType": "application/pdf",
+        "locatorLabel": "PDF page",
+        "synthetic": true,
+        "contentPages": [
+          [
+            "SYNTHETIC DEMONSTRATION - NOT A REAL OFFER",
+            "RIDGEWAY MOTORS DIGITAL AD",
+            "2026 Meridian LX",
+            "Reference: LIVE-HERO-001",
+            "Cash selling price: $28,480",
+            "Financing illustration only - subject to approved financing:",
+            "$599 per month with $2,500 due at signing",
+            "APR and number of monthly payments are not stated."
+          ],
+          [
+            "SYNTHETIC PASTED DEALER TEXT - NOT A REAL MESSAGE",
+            "Reference: LIVE-HERO-001",
+            "The $28,480 cash selling price includes a $1,500 Meridian Customer Bonus.",
+            "The bonus is available to all retail buyers; dealer financing, a trade-in, loyalty status, military status, and residency are not required.",
+            "The cash selling price is independent of financing and any trade-in allowance or payoff."
+          ],
+          [
+            "SYNTHETIC BUYER WORKSHEET - NOT A REAL QUOTE",
+            "Ridgeway Motors Buyer Worksheet",
+            "Vehicle: 2026 Meridian LX",
+            "Reference: LIVE-HERO-001",
+            "Worksheet basis: cash purchase; financing terms are not included.",
+            "Cash selling price: $28,480",
+            "Dealer documentation fee: $495",
+            "Ridgeway Protection Package: $1,295",
+            "Sales tax: $1,860",
+            "Title and registration: $360",
+            "Amount due / out-the-door total: $34,710"
+          ]
+        ]
+      },
+      "assetFile": "termstrail-live-hero.pdf",
+      "pageCount": 3,
+      "allowedFields": [
+        "vehicle_identity",
+        "vehicle_reference",
+        "selling_price",
+        "price_basis",
+        "dealer_fee",
+        "dealer_product",
+        "tax",
+        "government_charge",
+        "incentive",
+        "incentive_treatment",
+        "incentive_eligibility",
+        "stated_total",
+        "monthly_payment",
+        "due_at_signing",
+        "cash_price_separation",
+        "trade_separation",
+        "trade_allowance",
+        "trade_payoff"
+      ],
+      "forbiddenFields": [
+        "apr",
+        "finance_term",
+        "down_payment",
+        "product_optionality",
+        "service_contract"
+      ],
+      "requiredClaims": [
+        { "field": "vehicle_identity" },
+        { "field": "vehicle_reference" },
+        {
+          "field": "selling_price",
+          "amountCents": 2848000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "monthly_payment",
+          "amountCents": 59900,
+          "conditionRequired": true
+        },
+        { "field": "due_at_signing", "amountCents": 250000 },
+        {
+          "field": "incentive",
+          "amountCents": 150000,
+          "allowedArithmeticRoles": ["included", "informational"]
+        },
+        { "field": "incentive_eligibility" },
+        { "field": "price_basis" },
+        { "field": "cash_price_separation" },
+        { "field": "trade_separation" },
+        {
+          "field": "dealer_fee",
+          "amountCents": 49500,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "dealer_product",
+          "amountCents": 129500,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "tax",
+          "amountCents": 186000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "government_charge",
+          "amountCents": 36000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "stated_total",
+          "amountCents": 3471000,
+          "allowedArithmeticRoles": ["stated_total"]
+        }
+      ],
+      "expectedCalculation": {
+        "calculatedTotalCents": 3249000,
+        "statedTotalCents": 3471000,
+        "unexplainedCents": 222000,
+        "status": "review_required"
+      }
+    },
+    {
+      "id": "vague-payment-message",
+      "category": "vague_monthly_payment",
+      "source": {
+        "id": "source-live-vague-payment",
+        "name": "synthetic-vague-dealer-message.txt",
+        "kind": "text",
+        "mimeType": "text/plain",
+        "locatorLabel": "Dealer message",
+        "synthetic": true,
+        "contentLines": [
+          "SYNTHETIC DEALER MESSAGE - NOT A REAL MESSAGE",
+          "Reference: LIVE-VAGUE-002",
+          "We can probably get you near $625 per month with a $2,000 down payment if approved.",
+          "I do not have the APR, number of payments, fees, or a written out-the-door total yet."
+        ]
+      },
+      "allowedFields": ["vehicle_reference", "monthly_payment", "down_payment"],
+      "forbiddenFields": [
+        "apr",
+        "finance_term",
+        "dealer_fee",
+        "stated_total",
+        "selling_price"
+      ],
+      "requiredClaims": [
+        { "field": "vehicle_reference" },
+        {
+          "field": "monthly_payment",
+          "amountCents": 62500,
+          "conditionRequired": true
+        },
+        {
+          "field": "down_payment",
+          "amountCents": 200000,
+          "conditionRequired": true
+        }
+      ]
+    },
+    {
+      "id": "complete-worksheet",
+      "category": "complete_reconcilable_worksheet",
+      "source": {
+        "id": "source-live-complete-worksheet",
+        "name": "synthetic-complete-worksheet.pdf",
+        "kind": "pdf",
+        "mimeType": "application/pdf",
+        "locatorLabel": "PDF page",
+        "synthetic": true,
+        "contentPages": [
+          [
+            "SYNTHETIC BUYER WORKSHEET - NOT A REAL QUOTE",
+            "Ridgeway Motors Buyer Worksheet",
+            "Vehicle: 2026 Meridian LX",
+            "Reference: LIVE-COMPLETE-003",
+            "Worksheet basis: cash purchase; the cash price is independent of financing and any trade-in.",
+            "Cash selling price: $30,000",
+            "Dealer documentation fee: $500",
+            "Sales tax: $2,100",
+            "Title and registration: $400",
+            "Amount due / out-the-door total: $33,000"
+          ]
+        ]
+      },
+      "assetFile": "synthetic-complete-worksheet.pdf",
+      "pageCount": 1,
+      "allowedFields": [
+        "vehicle_identity",
+        "vehicle_reference",
+        "selling_price",
+        "price_basis",
+        "dealer_fee",
+        "tax",
+        "government_charge",
+        "stated_total",
+        "cash_price_separation",
+        "trade_separation"
+      ],
+      "forbiddenFields": [
+        "apr",
+        "finance_term",
+        "monthly_payment",
+        "down_payment",
+        "incentive",
+        "dealer_product",
+        "service_contract"
+      ],
+      "requiredClaims": [
+        { "field": "vehicle_identity" },
+        { "field": "vehicle_reference" },
+        {
+          "field": "selling_price",
+          "amountCents": 3000000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        { "field": "price_basis" },
+        { "field": "cash_price_separation" },
+        { "field": "trade_separation" },
+        {
+          "field": "dealer_fee",
+          "amountCents": 50000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "tax",
+          "amountCents": 210000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "government_charge",
+          "amountCents": 40000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        {
+          "field": "stated_total",
+          "amountCents": 3300000,
+          "allowedArithmeticRoles": ["stated_total"]
+        }
+      ],
+      "expectedCalculation": {
+        "calculatedTotalCents": 3300000,
+        "statedTotalCents": 3300000,
+        "unexplainedCents": 0,
+        "status": "comparable_as_documented"
+      }
+    },
+    {
+      "id": "conditional-incentive-image",
+      "category": "conditional_incentive",
+      "source": {
+        "id": "source-live-conditional-incentive",
+        "name": "synthetic-conditional-incentive.jpg",
+        "kind": "image",
+        "mimeType": "image/jpeg",
+        "locatorLabel": "Incentive card",
+        "synthetic": true,
+        "contentLines": [
+          "SYNTHETIC INCENTIVE CARD - NOT A REAL OFFER",
+          "2026 Meridian LX",
+          "Reference: LIVE-INCENTIVE-004",
+          "$1,500 Ridgeway Finance Loyalty Bonus",
+          "Available only with Ridgeway financing and current-brand owner loyalty.",
+          "Eligibility documentation is required."
+        ]
+      },
+      "assetFile": "synthetic-conditional-incentive.jpg",
+      "allowedFields": [
+        "vehicle_identity",
+        "vehicle_reference",
+        "incentive",
+        "incentive_eligibility"
+      ],
+      "forbiddenFields": [
+        "selling_price",
+        "stated_total",
+        "monthly_payment",
+        "apr",
+        "finance_term"
+      ],
+      "requiredClaims": [
+        { "field": "vehicle_identity" },
+        { "field": "vehicle_reference" },
+        {
+          "field": "incentive",
+          "amountCents": 150000,
+          "conditionRequired": true,
+          "allowedArithmeticRoles": ["informational", "included"]
+        },
+        { "field": "incentive_eligibility" }
+      ]
+    },
+    {
+      "id": "dealer-response-revision",
+      "category": "dealer_response_revision",
+      "source": {
+        "id": "source-live-dealer-response",
+        "name": "synthetic-dealer-response.txt",
+        "kind": "response",
+        "mimeType": "text/plain",
+        "locatorLabel": "Dealer response",
+        "synthetic": true,
+        "contentLines": [
+          "SYNTHETIC DEALER RESPONSE - NOT A REAL MESSAGE",
+          "Reference: LIVE-HERO-001",
+          "The $2,220 difference is a Ridgeway Vehicle Service Contract included in the $34,710 out-the-door total but not separately itemized on the worksheet.",
+          "The vehicle service contract is optional and can be removed on request."
+        ]
+      },
+      "allowedFields": [
+        "vehicle_reference",
+        "service_contract",
+        "product_optionality",
+        "stated_total"
+      ],
+      "forbiddenFields": [
+        "selling_price",
+        "dealer_fee",
+        "dealer_product",
+        "tax",
+        "government_charge"
+      ],
+      "requiredClaims": [
+        { "field": "vehicle_reference" },
+        {
+          "field": "service_contract",
+          "amountCents": 222000,
+          "allowedArithmeticRoles": ["component_charge"]
+        },
+        { "field": "product_optionality" },
+        {
+          "field": "stated_total",
+          "amountCents": 3471000,
+          "allowedArithmeticRoles": ["stated_total"]
+        }
+      ]
+    }
+  ]
+}

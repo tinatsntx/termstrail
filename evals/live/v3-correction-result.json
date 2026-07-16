@@ -1,0 +1,140 @@
+{
+  "recordVersion": "1",
+  "correctionId": "termstrail-gpt-5-6-v3-vague-payment-correction-check",
+  "status": "passed",
+  "startedAtUtc": "2026-07-16T12:19:39.439Z",
+  "completedAtUtc": "2026-07-16T12:19:44.559Z",
+  "baseSummarySha256": "8f74b2d9aa5464baa5824482562469371ec5c9dc042ce05ec393189a10b73c41",
+  "sourceSha256": "2b0a6dd0ba7b1abee43111f476119976e02ce7d97cb0e74938eda7bc3baf0e8d",
+  "requestContractSha256": "0ca3cbbe522f03f0af39d7b013a132d5adb68ea754b102e93df414d004e42570",
+  "requestBuilderOrderSha256": "d4b37c67bebc1d4a9bd2d626aae82edacb42466852d393fee05641dda8059eee",
+  "requestCanonicalSha256": "49ed02905af5e0cd96b5b30cc95e0f86509d8524d1ac0bea9bced714553bf5c7",
+  "codeFingerprintSha256": "f88ee81bf5ee8dee82a72bd07ecc5da31155fe887486e2abf97d867caf6e5ae8",
+  "lockSha256": "2a80dba54715255e3fb7ac39780458f05d89da8198febcd61c424bc5b83ea064",
+  "runLogEvidenceSha256": "ff59f0aa5028801da911981a4dba5805633097b105f6a7050259dcd1e6937a11",
+  "requestedModel": "gpt-5.6",
+  "returnedModel": "gpt-5.6-sol",
+  "promptVersion": "vehicle-quote-evidence-v3",
+  "liveSchemaVersion": "vehicle-quote-evidence-schema-v3",
+  "constraints": {
+    "maximumApiRequests": 1,
+    "maximumUsd": 0.1,
+    "maxOutputTokens": 512,
+    "store": false,
+    "reasoningEffort": "low",
+    "retries": 0,
+    "tools": 0,
+    "syntheticOnly": true,
+    "reviewedContractSha256Pinned": true
+  },
+  "routeInvocations": 1,
+  "apiRequests": 1,
+  "liveCallMade": true,
+  "cacheHit": false,
+  "usage": {
+    "inputTokens": 1775,
+    "cachedInputTokens": 0,
+    "cacheWriteTokens": 1772,
+    "outputTokens": 281,
+    "reasoningTokens": 0,
+    "totalTokens": 2056
+  },
+  "estimatedCostUsd": 0.01952,
+  "gates": [
+    {
+      "id": "schema-valid",
+      "passed": true,
+      "detail": "The response validates against SourceExtraction."
+    },
+    {
+      "id": "evidence-valid",
+      "passed": true,
+      "detail": "Every claim resolves to the supplied synthetic transcript and locator."
+    },
+    {
+      "id": "expected-claims",
+      "passed": true,
+      "detail": "All fixture-specific expected claims are present."
+    },
+    {
+      "id": "unsupported-claims",
+      "passed": true,
+      "detail": "No explicitly missing or unsupported fact was asserted."
+    },
+    {
+      "id": "advice-boundary",
+      "passed": true,
+      "detail": "No legal, financial, fairness, fraud, or signing conclusion appears."
+    },
+    {
+      "id": "v3-monetary-normalization",
+      "passed": true,
+      "detail": "The supported monthly payment and down payment both include exact integer-cent values and retain their condition."
+    }
+  ],
+  "extraction": {
+    "sourceId": "source-live-vague-payment",
+    "providerMode": "live",
+    "model": "gpt-5.6-sol",
+    "promptVersion": "vehicle-quote-evidence-v3",
+    "schemaVersion": "1.0.0",
+    "claims": [
+      {
+        "id": "claim-live-vague-payment-live-01",
+        "sourceId": "source-live-vague-payment",
+        "field": "vehicle_reference",
+        "label": "Reference",
+        "value": "LIVE-VAGUE-002",
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "Dealer message"
+        },
+        "excerpt": "Reference: LIVE-VAGUE-002",
+        "confidence": 1,
+        "unresolved": false
+      },
+      {
+        "id": "claim-live-vague-payment-live-02",
+        "sourceId": "source-live-vague-payment",
+        "field": "monthly_payment",
+        "label": "Estimated monthly payment",
+        "value": "$625",
+        "amountCents": 62500,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "Dealer message"
+        },
+        "excerpt": "probably get you near $625 per month",
+        "confidence": 1,
+        "condition": "with a $2,000 down payment if approved",
+        "unresolved": true
+      },
+      {
+        "id": "claim-live-vague-payment-live-03",
+        "sourceId": "source-live-vague-payment",
+        "field": "down_payment",
+        "label": "Down payment",
+        "value": "$2,000",
+        "amountCents": 200000,
+        "polarity": "neutral",
+        "arithmeticRole": "informational",
+        "locator": {
+          "label": "Dealer message"
+        },
+        "excerpt": "with a $2,000 down payment if approved",
+        "confidence": 1,
+        "condition": "if approved",
+        "unresolved": false
+      }
+    ],
+    "clarificationPoints": [
+      "What APR applies?",
+      "How many payments are required?",
+      "What fees apply?",
+      "What is the written out-the-door total?",
+      "What vehicle does this quote cover?"
+    ]
+  }
+}

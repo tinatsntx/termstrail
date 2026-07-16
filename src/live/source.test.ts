@@ -81,18 +81,70 @@ describe("bounded live source preparation", () => {
     expect(first.sourceHash).not.toBe(changed.sourceHash);
     const base = createExtractionCacheKey({
       sourceHash: first.sourceHash,
+      sourceName: first.source.name,
+      sourceKind: first.source.kind,
+      sourceMimeType: first.source.mimeType,
+      locatorLabel: first.source.locatorLabel,
       model: "gpt-5.6",
+      maxOutputTokens: 2_500,
       promptVersion: "prompt-v1",
       schemaVersion: "schema-v1",
     });
     expect(
       createExtractionCacheKey({
         sourceHash: first.sourceHash,
+        sourceName: first.source.name,
+        sourceKind: first.source.kind,
+        sourceMimeType: first.source.mimeType,
+        locatorLabel: first.source.locatorLabel,
         model: "gpt-5.6",
+        maxOutputTokens: 2_500,
         promptVersion: "prompt-v2",
         schemaVersion: "schema-v1",
       }),
     ).not.toBe(base);
+  });
+
+  it("keys every request-affecting source detail but not the local source id", async () => {
+    const prepared = await prepareLiveSource({ source: textSource });
+    const identity = {
+      sourceHash: prepared.sourceHash,
+      sourceName: prepared.source.name,
+      sourceKind: prepared.source.kind,
+      sourceMimeType: prepared.source.mimeType,
+      locatorLabel: prepared.source.locatorLabel,
+      model: "gpt-5.6",
+      maxOutputTokens: 2_500,
+      promptVersion: "prompt-v1",
+      schemaVersion: "schema-v1",
+    } as const;
+    const base = createExtractionCacheKey(identity);
+    const sameRequestWithNewId = await prepareLiveSource({
+      source: { ...textSource, id: "source-live-text-copy" },
+    });
+
+    expect(
+      createExtractionCacheKey({
+        ...identity,
+        sourceHash: sameRequestWithNewId.sourceHash,
+        sourceName: sameRequestWithNewId.source.name,
+        sourceKind: sameRequestWithNewId.source.kind,
+        sourceMimeType: sameRequestWithNewId.source.mimeType,
+        locatorLabel: sameRequestWithNewId.source.locatorLabel,
+      }),
+    ).toBe(base);
+
+    for (const changed of [
+      { sourceName: "renamed-synthetic-note.txt" },
+      { sourceKind: "response" as const },
+      { sourceMimeType: "text/synthetic" },
+      { locatorLabel: "Later response" },
+      { maxOutputTokens: 2_501 },
+    ]) {
+      expect(createExtractionCacheKey({ ...identity, ...changed })).not.toBe(
+        base,
+      );
+    }
   });
 
   it("rejects real material and a fifth source before transport", async () => {

@@ -8,34 +8,96 @@ import {
   type SourceExtraction,
 } from "../domain/schema";
 
-export const LIVE_PROMPT_VERSION = "vehicle-quote-evidence-v1";
+export const LIVE_PROMPT_VERSION = "vehicle-quote-evidence-v3";
+export const LIVE_SCHEMA_VERSION = "vehicle-quote-evidence-schema-v3";
 
-const liveModelClaimSchema = z
-  .object({
-    field: evidenceFieldSchema,
-    label: z.string().min(1).max(100),
-    value: z.union([z.string().min(1).max(280), z.number(), z.boolean()]),
-    amountCents: z.number().int().safe().nullable(),
-    polarity: z.enum(["charge", "discount", "neutral"]),
-    arithmeticRole: z.enum([
-      "component_charge",
-      "component_discount",
-      "included",
-      "informational",
-      "stated_total",
-    ]),
-    locator: z
-      .object({
-        label: evidenceLocatorSchema.shape.label,
-        page: z.number().int().positive().nullable(),
-      })
-      .strict(),
-    excerpt: z.string().min(1).max(280),
-    confidence: z.number().min(0).max(1),
-    condition: z.string().min(1).max(280).nullable(),
-    unresolved: z.boolean(),
-  })
-  .strict();
+const amountRequiredEvidenceFields = [
+  "selling_price",
+  "dealer_fee",
+  "tax",
+  "government_charge",
+  "incentive",
+  "stated_total",
+  "monthly_payment",
+  "due_at_signing",
+  "down_payment",
+  "trade_allowance",
+  "trade_payoff",
+] as const;
+
+const monetaryEvidenceFieldSchema = z.enum([
+  ...amountRequiredEvidenceFields,
+  "dealer_product",
+  "service_contract",
+]);
+
+const nonMonetaryEvidenceFieldSchema = evidenceFieldSchema.exclude(
+  amountRequiredEvidenceFields,
+);
+
+const liveModelClaimCommonShape = {
+  label: z.string().min(1).max(100),
+  polarity: z.enum(["charge", "discount", "neutral"]),
+  locator: z
+    .object({
+      label: evidenceLocatorSchema.shape.label,
+      page: z.number().int().positive().nullable(),
+    })
+    .strict(),
+  excerpt: z.string().min(1).max(280),
+  confidence: z.number().min(0).max(1),
+  condition: z.string().min(1).max(280).nullable(),
+  unresolved: z.boolean(),
+} as const;
+
+const currencyStringSchema = z
+  .string()
+  .min(1)
+  .max(80)
+  .regex(
+    /^(?:-\s*)?(?:\$\s*)?\d[\d,]*(?:\.\d{1,2})?$|^\(\s*(?:\$\s*)?\d[\d,]*(?:\.\d{1,2})?\s*\)$/,
+  );
+
+function monetaryClaimSchema(
+  arithmeticRole:
+    | "component_charge"
+    | "component_discount"
+    | "included"
+    | "informational"
+    | "stated_total",
+) {
+  return z
+    .object({
+      ...liveModelClaimCommonShape,
+      field: monetaryEvidenceFieldSchema,
+      value: currencyStringSchema,
+      amountCents: z.number().int().safe(),
+      arithmeticRole: z.enum([arithmeticRole]),
+    })
+    .strict();
+}
+
+function nonMonetaryClaimSchema(arithmeticRole: "included" | "informational") {
+  return z
+    .object({
+      ...liveModelClaimCommonShape,
+      field: nonMonetaryEvidenceFieldSchema,
+      value: z.union([z.string().min(1).max(280), z.number(), z.boolean()]),
+      amountCents: z.null(),
+      arithmeticRole: z.enum([arithmeticRole]),
+    })
+    .strict();
+}
+
+const liveModelClaimSchema = z.union([
+  monetaryClaimSchema("component_charge"),
+  monetaryClaimSchema("component_discount"),
+  monetaryClaimSchema("included"),
+  monetaryClaimSchema("informational"),
+  monetaryClaimSchema("stated_total"),
+  nonMonetaryClaimSchema("included"),
+  nonMonetaryClaimSchema("informational"),
+]);
 
 export const liveModelExtractionSchema = z
   .object({

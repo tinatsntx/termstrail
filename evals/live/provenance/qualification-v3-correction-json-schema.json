@@ -1,0 +1,615 @@
+{
+  "type": "object",
+  "properties": {
+    "claims": {
+      "maxItems": 80,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "selling_price",
+                  "dealer_fee",
+                  "tax",
+                  "government_charge",
+                  "incentive",
+                  "stated_total",
+                  "monthly_payment",
+                  "due_at_signing",
+                  "down_payment",
+                  "trade_allowance",
+                  "trade_payoff",
+                  "dealer_product",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^(?:-\\s*)?(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?$|^\\(\\s*(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?\\s*\\)$"
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "arithmeticRole": {
+                "type": "string",
+                "enum": ["component_charge"]
+              }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "selling_price",
+                  "dealer_fee",
+                  "tax",
+                  "government_charge",
+                  "incentive",
+                  "stated_total",
+                  "monthly_payment",
+                  "due_at_signing",
+                  "down_payment",
+                  "trade_allowance",
+                  "trade_payoff",
+                  "dealer_product",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^(?:-\\s*)?(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?$|^\\(\\s*(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?\\s*\\)$"
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "arithmeticRole": {
+                "type": "string",
+                "enum": ["component_discount"]
+              }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "selling_price",
+                  "dealer_fee",
+                  "tax",
+                  "government_charge",
+                  "incentive",
+                  "stated_total",
+                  "monthly_payment",
+                  "due_at_signing",
+                  "down_payment",
+                  "trade_allowance",
+                  "trade_payoff",
+                  "dealer_product",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^(?:-\\s*)?(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?$|^\\(\\s*(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?\\s*\\)$"
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "arithmeticRole": { "type": "string", "enum": ["included"] }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "selling_price",
+                  "dealer_fee",
+                  "tax",
+                  "government_charge",
+                  "incentive",
+                  "stated_total",
+                  "monthly_payment",
+                  "due_at_signing",
+                  "down_payment",
+                  "trade_allowance",
+                  "trade_payoff",
+                  "dealer_product",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^(?:-\\s*)?(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?$|^\\(\\s*(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?\\s*\\)$"
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "arithmeticRole": { "type": "string", "enum": ["informational"] }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "selling_price",
+                  "dealer_fee",
+                  "tax",
+                  "government_charge",
+                  "incentive",
+                  "stated_total",
+                  "monthly_payment",
+                  "due_at_signing",
+                  "down_payment",
+                  "trade_allowance",
+                  "trade_payoff",
+                  "dealer_product",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^(?:-\\s*)?(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?$|^\\(\\s*(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{1,2})?\\s*\\)$"
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "arithmeticRole": { "type": "string", "enum": ["stated_total"] }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "vehicle_identity",
+                  "vehicle_reference",
+                  "buyer_identity",
+                  "price_basis",
+                  "dealer_product",
+                  "product_optionality",
+                  "incentive_treatment",
+                  "incentive_eligibility",
+                  "finance_term",
+                  "apr",
+                  "cash_price_separation",
+                  "trade_separation",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "amountCents": { "type": "null" },
+              "arithmeticRole": { "type": "string", "enum": ["included"] }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "polarity": {
+                "type": "string",
+                "enum": ["charge", "discount", "neutral"]
+              },
+              "locator": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                },
+                "required": ["label", "page"],
+                "additionalProperties": false
+              },
+              "excerpt": { "type": "string", "minLength": 1, "maxLength": 280 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "condition": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "null" }
+                ]
+              },
+              "unresolved": { "type": "boolean" },
+              "field": {
+                "type": "string",
+                "enum": [
+                  "vehicle_identity",
+                  "vehicle_reference",
+                  "buyer_identity",
+                  "price_basis",
+                  "dealer_product",
+                  "product_optionality",
+                  "incentive_treatment",
+                  "incentive_eligibility",
+                  "finance_term",
+                  "apr",
+                  "cash_price_separation",
+                  "trade_separation",
+                  "service_contract"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  { "type": "string", "minLength": 1, "maxLength": 280 },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "amountCents": { "type": "null" },
+              "arithmeticRole": { "type": "string", "enum": ["informational"] }
+            },
+            "required": [
+              "label",
+              "polarity",
+              "locator",
+              "excerpt",
+              "confidence",
+              "condition",
+              "unresolved",
+              "field",
+              "value",
+              "amountCents",
+              "arithmeticRole"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "clarificationPoints": {
+      "maxItems": 12,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 280 }
+    }
+  },
+  "required": ["claims", "clarificationPoints"],
+  "additionalProperties": false
+}

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import { SCHEMA_VERSION, type SourceExtraction } from "../domain/schema";
+import { z } from "zod";
+
+import type { SourceExtraction } from "../domain/schema";
 import type {
   ExtractionProvider,
   ExtractionRequest,
@@ -10,6 +12,7 @@ import { LiveExtractionError } from "../live/errors";
 import { validateLiveEvidenceReferences } from "../live/evidence";
 import {
   LIVE_PROMPT_VERSION,
+  LIVE_SCHEMA_VERSION,
   liveModelExtractionSchema,
   materializeLiveExtraction,
 } from "../live/model-schema";
@@ -35,12 +38,14 @@ const SOL_INPUT_USD_PER_MILLION = 5;
 const SOL_CACHED_INPUT_USD_PER_MILLION = 0.5;
 const SOL_CACHE_WRITE_USD_PER_MILLION = 6.25;
 const SOL_OUTPUT_USD_PER_MILLION = 30;
+const REQUEST_FRAMING_TOKEN_BUFFER = 512;
 
 export function estimateLiveUsageCostUsd(usage: LiveTokenUsage) {
-  const uncachedInput = Math.max(
-    0,
-    usage.inputTokens - usage.cachedInputTokens,
+  const cachedInput = Math.min(
+    usage.inputTokens,
+    Math.max(0, usage.cachedInputTokens),
   );
+  const uncachedInput = Math.max(0, usage.inputTokens - cachedInput);
   const cacheWriteInput = Math.min(
     uncachedInput,
     Math.max(0, usage.cacheWriteTokens),
@@ -49,21 +54,38 @@ export function estimateLiveUsageCostUsd(usage: LiveTokenUsage) {
   const cost =
     (ordinaryInput * SOL_INPUT_USD_PER_MILLION +
       cacheWriteInput * SOL_CACHE_WRITE_USD_PER_MILLION +
-      usage.cachedInputTokens * SOL_CACHED_INPUT_USD_PER_MILLION +
+      cachedInput * SOL_CACHED_INPUT_USD_PER_MILLION +
       usage.outputTokens * SOL_OUTPUT_USD_PER_MILLION) /
     1_000_000;
   return Number(cost.toFixed(8));
 }
 
-function estimateMaximumCallCostUsd(
+export function estimateMaximumLiveCallReservation(
   source: PreparedLiveSource,
-  maxOutputTokens: number,
+  config: LiveAiConfig,
 ) {
+  const requestUtf8Bytes = Buffer.byteLength(
+    JSON.stringify(buildResponsesRequest(source, config)),
+    "utf8",
+  );
+  // A token cannot represent less than one UTF-8 byte. Pricing every request
+  // byte as a cache-write token, then adding a framing buffer, intentionally
+  // over-reserves the visible request instead of trusting the short source-only
+  // estimate. This remains a local estimate, not a provider billing ceiling.
+  const conservativeInputTokenUpperBound = Math.max(
+    source.estimatedInputTokens,
+    requestUtf8Bytes + REQUEST_FRAMING_TOKEN_BUFFER,
+  );
   const cost =
-    (source.estimatedInputTokens * SOL_CACHE_WRITE_USD_PER_MILLION +
-      maxOutputTokens * SOL_OUTPUT_USD_PER_MILLION) /
+    (conservativeInputTokenUpperBound * SOL_CACHE_WRITE_USD_PER_MILLION +
+      config.maxOutputTokens * SOL_OUTPUT_USD_PER_MILLION) /
     1_000_000;
-  return Number(cost.toFixed(8));
+  return {
+    requestUtf8Bytes,
+    framingTokenBuffer: REQUEST_FRAMING_TOKEN_BUFFER,
+    conservativeInputTokenUpperBound,
+    maximumCostUsd: Number(cost.toFixed(8)),
+  };
 }
 
 class LiveBudgetGuard {
@@ -74,25 +96,38 @@ class LiveBudgetGuard {
   constructor(private readonly config: LiveAiConfig) {}
 
   reserve(maximumCallCostUsd: number) {
-    if (this.callsMade >= this.config.maxCalls) {
+    return this.reserveBatch([maximumCallCostUsd])[0];
+  }
+
+  reserveBatch(maximumCallCostsUsd: number[]) {
+    if (this.callsMade + maximumCallCostsUsd.length > this.config.maxCalls) {
       throw new LiveExtractionError(
         "call_limit",
-        "The configured live call cap has been reached.",
+        "The configured live call cap cannot admit this whole batch.",
       );
     }
+    const batchReservationUsd = maximumCallCostsUsd.reduce(
+      (total, cost) => total + cost,
+      0,
+    );
     if (
       this.config.maxUsd !== undefined &&
-      this.estimatedSpentUsd + this.reservedUsd + maximumCallCostUsd >
+      this.estimatedSpentUsd + this.reservedUsd + batchReservationUsd >
         this.config.maxUsd
     ) {
       throw new LiveExtractionError(
         "spend_limit",
-        "The configured live spend cap would be exceeded.",
+        "The configured live spend cap cannot admit this whole batch.",
       );
     }
-    this.callsMade += 1;
-    this.reservedUsd += maximumCallCostUsd;
-    return maximumCallCostUsd;
+    this.callsMade += maximumCallCostsUsd.length;
+    this.reservedUsd += batchReservationUsd;
+    return [...maximumCallCostsUsd];
+  }
+
+  cancel(reservationUsd: number) {
+    this.callsMade = Math.max(0, this.callsMade - 1);
+    this.reservedUsd = Math.max(0, this.reservedUsd - reservationUsd);
   }
 
   settle(reservationUsd: number, estimatedCostUsd = reservationUsd) {
@@ -113,8 +148,12 @@ class LiveBudgetGuard {
 export class OpenAIExtractionProvider implements ExtractionProvider {
   readonly mode = "live" as const;
   private readonly budget: LiveBudgetGuard;
-  private readonly inFlight = new Map<string, Promise<LiveExtractionOutcome>>();
   private readonly rejectedCacheKeys = new Set<string>();
+  private readonly failedLiveCacheKeys = new Map<
+    string,
+    { code: LiveExtractionError["code"]; message: string }
+  >();
+  private batchTail: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly config: LiveAiConfig,
@@ -136,41 +175,150 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
   async extractWithMetadata(
     request: ExtractionRequest,
   ): Promise<LiveExtractionOutcome> {
-    const source = await prepareLiveSource(request);
-    const purpose = normalizeLivePurpose(request.purpose);
-    const cacheKey = createExtractionCacheKey({
-      sourceHash: source.sourceHash,
-      model: this.config.model,
-      promptVersion: LIVE_PROMPT_VERSION,
-      schemaVersion: SCHEMA_VERSION,
-    });
+    return (await this.extractBatchWithMetadata([request]))[0];
+  }
 
-    const cached = await this.readCache(cacheKey);
-    if (cached) {
-      return this.cachedOutcome(cached, source, cacheKey);
-    }
+  async extractBatchWithMetadata(
+    requests: ExtractionRequest[],
+  ): Promise<LiveExtractionOutcome[]> {
+    if (requests.length === 0) return [];
 
-    const existing = this.inFlight.get(cacheKey);
-    if (existing) {
-      await existing;
-      const completed = await this.readCache(cacheKey);
-      if (!completed) {
-        throw new LiveExtractionError(
-          "cache_invalid",
-          "The shared live extraction completed without a reusable cache entry. TermsTrail will not start a replacement paid call automatically.",
+    // Validate and prepare the entire bundle before it can enter the paid
+    // admission queue. This prevents a malformed later source from following
+    // an earlier transport call.
+    const preparedRequests = await Promise.all(
+      requests.map(async (request, index) => {
+        const source = await prepareLiveSource(request);
+        const purpose = normalizeLivePurpose(request.purpose);
+        const cacheKey = createExtractionCacheKey({
+          sourceHash: source.sourceHash,
+          sourceName: source.source.name,
+          sourceKind: source.source.kind,
+          sourceMimeType: source.source.mimeType,
+          locatorLabel: source.source.locatorLabel,
+          model: this.config.model,
+          maxOutputTokens: this.config.maxOutputTokens,
+          promptVersion: LIVE_PROMPT_VERSION,
+          schemaVersion: LIVE_SCHEMA_VERSION,
+        });
+        return { index, source, purpose, cacheKey };
+      }),
+    );
+
+    return this.withBatchLock(async () => {
+      const groups = new Map<
+        string,
+        Array<(typeof preparedRequests)[number]>
+      >();
+      for (const prepared of preparedRequests) {
+        groups.set(prepared.cacheKey, [
+          ...(groups.get(prepared.cacheKey) ?? []),
+          prepared,
+        ]);
+      }
+      const owners = [...groups.values()].map((group) => group[0]);
+      const outcomesByKey = new Map<string, LiveExtractionOutcome>();
+      const liveOwners: typeof owners = [];
+
+      // Classify every unique request before reserving anything. Cache-only
+      // bundles therefore remain available after the paid budget is exhausted.
+      for (const owner of owners) {
+        const cached = await this.readCache(owner.cacheKey);
+        if (cached) {
+          outcomesByKey.set(
+            owner.cacheKey,
+            this.cachedOutcome(cached, owner.source, owner.cacheKey),
+          );
+          continue;
+        }
+        const priorFailure = this.failedLiveCacheKeys.get(owner.cacheKey);
+        if (priorFailure) {
+          throw new LiveExtractionError(
+            priorFailure.code,
+            `${priorFailure.message} TermsTrail will not start a replacement paid call automatically.`,
+          );
+        }
+        liveOwners.push(owner);
+      }
+
+      const reservations = this.budget.reserveBatch(
+        liveOwners.map(
+          ({ source }) =>
+            estimateMaximumLiveCallReservation(source, this.config)
+              .maximumCostUsd,
+        ),
+      );
+
+      for (const [liveIndex, owner] of liveOwners.entries()) {
+        try {
+          outcomesByKey.set(
+            owner.cacheKey,
+            await this.performLiveExtraction(
+              owner.source,
+              owner.purpose,
+              owner.cacheKey,
+              reservations[liveIndex],
+            ),
+          );
+        } catch (error) {
+          const failure =
+            error instanceof LiveExtractionError
+              ? error
+              : new LiveExtractionError(
+                  "provider_failed",
+                  "The live extraction provider failed. No analysis was accepted.",
+                );
+          this.failedLiveCacheKeys.set(owner.cacheKey, {
+            code: failure.code,
+            message: failure.message,
+          });
+          for (const reservation of reservations.slice(liveIndex + 1)) {
+            this.budget.cancel(reservation);
+          }
+          throw failure;
+        }
+      }
+
+      const results: LiveExtractionOutcome[] = [];
+      for (const prepared of preparedRequests) {
+        const owner = groups.get(prepared.cacheKey)?.[0];
+        const ownerOutcome = outcomesByKey.get(prepared.cacheKey);
+        if (!owner || !ownerOutcome) {
+          throw new LiveExtractionError(
+            "cache_invalid",
+            "The admitted batch completed without a reusable extraction result.",
+          );
+        }
+        if (prepared.index === owner.index) {
+          results.push(ownerOutcome);
+          continue;
+        }
+        const cached = await this.readCache(prepared.cacheKey);
+        if (!cached) {
+          throw new LiveExtractionError(
+            "cache_invalid",
+            "A duplicate batch source completed without a reusable cache entry. TermsTrail will not start a replacement paid call automatically.",
+          );
+        }
+        results.push(
+          this.cachedOutcome(cached, prepared.source, prepared.cacheKey),
         );
       }
-      return this.cachedOutcome(completed, source, cacheKey);
-    }
+      return results;
+    });
+  }
 
-    const operation = this.performLiveExtraction(source, purpose, cacheKey);
-    this.inFlight.set(cacheKey, operation);
+  private async withBatchLock<T>(operation: () => Promise<T>): Promise<T> {
+    const previous = this.batchTail;
+    let release!: () => void;
+    this.batchTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
     try {
-      return await operation;
+      return await operation();
     } finally {
-      if (this.inFlight.get(cacheKey) === operation) {
-        this.inFlight.delete(cacheKey);
-      }
+      release();
     }
   }
 
@@ -203,11 +351,8 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
     source: PreparedLiveSource,
     purpose: string,
     cacheKey: string,
+    reservation: number,
   ): Promise<LiveExtractionOutcome> {
-    const reservation = this.budget.reserve(
-      estimateMaximumCallCostUsd(source, this.config.maxOutputTokens),
-    );
-
     const runBase = {
       recordVersion: "1" as const,
       runId: randomUUID(),
@@ -217,7 +362,7 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
       cacheKey,
       requestedModel: this.config.model,
       promptVersion: LIVE_PROMPT_VERSION,
-      schemaVersion: SCHEMA_VERSION,
+      schemaVersion: LIVE_SCHEMA_VERSION,
     };
 
     try {
@@ -393,10 +538,20 @@ export class OpenAIExtractionProvider implements ExtractionProvider {
         source.source.id,
         returnedModel,
       );
-    } catch {
+    } catch (error) {
+      const issuePaths =
+        error instanceof z.ZodError
+          ? [
+              ...new Set(
+                error.issues.map((issue) => issue.path.join(".") || "root"),
+              ),
+            ].slice(0, 6)
+          : [];
       throw new LiveExtractionError(
         failureCode,
-        "The structured extraction failed canonical schema validation.",
+        issuePaths.length > 0
+          ? `The structured extraction failed canonical schema validation at: ${issuePaths.join(", ")}.`
+          : "The structured extraction failed canonical schema validation.",
       );
     }
 

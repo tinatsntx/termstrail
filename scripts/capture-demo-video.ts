@@ -305,7 +305,7 @@ async function recordDemo(
     });
     const page = await context.newPage();
     page.on("request", (request) => {
-      if (request.url().includes("/api/live-extract")) {
+      if (new URL(request.url()).pathname.startsWith("/api/live-")) {
         liveRequests.push(request.url());
       }
     });
@@ -423,11 +423,21 @@ async function recordDemo(
         },
       },
       {
-        at: 0.68,
+        at: 0.5,
         run: () =>
           page
             .getByRole("heading", { name: "Known failure" })
             .scrollIntoViewIfNeeded(),
+      },
+      {
+        at: 0.72,
+        run: async () => {
+          const evaluation = page.getByRole("dialog");
+          await evaluation.getByText("Inspect recorded hero proof").click();
+          await evaluation
+            .getByText("Recorded GPT-5.6 hero passed")
+            .scrollIntoViewIfNeeded();
+        },
       },
     ]);
     await playScene(page, duration(8), [

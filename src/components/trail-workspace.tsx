@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 
 import { formatCurrency } from "@/domain/currency";
 import type { EvidenceLink, Finding } from "@/domain/schema";
@@ -214,6 +215,10 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
             <p className="launch-note">
               No login · No upload · No API key · Fictional data only
             </p>
+            <Link className="lab-entry-link" href="/synthetic-lab">
+              Open the private synthetic intake lab
+              <span aria-hidden="true">↗</span>
+            </Link>
           </div>
 
           <aside
@@ -826,8 +831,74 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           </section>
 
           <div className="live-evaluation-state">
-            <strong>Live evaluation not run</strong>
-            <span>{demo.evaluation.liveEvaluation.reason}</span>
+            <strong>
+              Recorded GPT-5.6 hero passed
+              {demo.evaluation.recordedLiveQualification.v3CorrectionCheck
+                ? " · v3 correction verified"
+                : ""}
+            </strong>
+            {demo.evaluation.recordedLiveQualification.v3CorrectionCheck ? (
+              <span>
+                The original three-request live mission stopped on the first
+                additional-case failure. A separate one-fixture v3 correction
+                later passed as protected request{" "}
+                {
+                  demo.evaluation.recordedLiveQualification.v3CorrectionCheck
+                    .requestNumber
+                }
+                ; the broader suite was not resumed. This card replays saved
+                evidence and makes no API request.
+              </span>
+            ) : (
+              <span>
+                A bounded live mission used{" "}
+                {demo.evaluation.recordedLiveQualification.requestCount}{" "}
+                synthetic requests, then stopped on the first additional-case
+                failure. This card replays saved evidence; opening it makes no
+                API request.
+              </span>
+            )}
+            <details>
+              <summary>Inspect recorded hero proof</summary>
+              <ul>
+                <li>
+                  {demo.evaluation.recordedLiveQualification.hero.model} ·{" "}
+                  {demo.evaluation.recordedLiveQualification.hero.claimCount}{" "}
+                  source-linked claims ·{" "}
+                  {demo.evaluation.recordedLiveQualification.hero.gateCount}{" "}
+                  gates passed
+                </li>
+                <li>
+                  Code found{" "}
+                  {formatCurrency(
+                    demo.evaluation.recordedLiveQualification.hero
+                      .unexplainedCents,
+                  )}{" "}
+                  unexplained; recorded hero estimate{" "}
+                  {`$${demo.evaluation.recordedLiveQualification.hero.estimatedCostUsd.toFixed(8)}`}
+                  .
+                </li>
+                <li>
+                  Historical suite stop:{" "}
+                  {demo.evaluation.recordedLiveQualification.additionalFailure}
+                </li>
+                {demo.evaluation.recordedLiveQualification.v3CorrectionCheck ? (
+                  <li>
+                    Narrow v3 correction:{" "}
+                    {
+                      demo.evaluation.recordedLiveQualification
+                        .v3CorrectionCheck.fixtureId
+                    }{" "}
+                    passed on request{" "}
+                    {
+                      demo.evaluation.recordedLiveQualification
+                        .v3CorrectionCheck.requestNumber
+                    }
+                    ; no broader live evaluation resumed.
+                  </li>
+                ) : null}
+              </ul>
+            </details>
           </div>
 
           <a className="evaluation-report-link" href="/evaluation-results.json">

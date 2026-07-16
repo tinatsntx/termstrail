@@ -35,7 +35,7 @@ describe("buyer-controlled clarification draft", () => {
       "finding-missing-service-contract-optionality",
     ]);
     expect(draft.message).toContain("APR");
-    expect(draft.message).toContain("vehicle service contract");
+    expect(draft.message).toMatch(/vehicle service contract/i);
     expect(draft.message).not.toContain("$0 difference");
     expect(draft.message).not.toContain("Ridgeway Protection Package");
     expect(draft.deliveryState).toBe("not_sent");
@@ -66,5 +66,25 @@ describe("buyer-controlled clarification draft", () => {
     expect(draft.message).toContain("no unresolved clarification question");
     expect(draft.message).toContain("No message has been sent");
     expect(draft.deliveryState).toBe("not_sent");
+  });
+
+  it("names the actual dealer product in the optionality question", () => {
+    const fixture = syntheticEvaluationFixtures.find(
+      (candidate) => candidate.id === "missing-product-optionality",
+    )!;
+    const snapshot = reconcileDeal(
+      fixture.metadata,
+      fixture.sources,
+      fixture.extractions,
+      { snapshotId: "snapshot-product-question" },
+    );
+    const draft = buildClarificationDraft(snapshot, {
+      id: "draft-product-question",
+    });
+
+    expect(draft.message).toContain(
+      "Whether the Evaluation Protection Package is optional and can be removed.",
+    );
+    expect(draft.message).not.toContain("Ridgeway Protection Package");
   });
 });

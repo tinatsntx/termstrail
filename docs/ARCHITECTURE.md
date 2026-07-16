@@ -34,6 +34,7 @@ flowchart LR
     TRAIL["Evidence trail"]
     RESULT["Current state"]
     EVAL["Measured evaluation drawer"]
+    LAB["Private synthetic intake lab"]
   end
 
   TXT --> MOCK
@@ -52,6 +53,7 @@ flowchart LR
   COVERAGE --> RESULT
   DRAFT --> RESULT
   REVISION --> TRAIL
+  SCHEMA --> LAB
 ```
 
 ## Invariants
@@ -69,20 +71,27 @@ flowchart LR
 - Clarification text is deterministic, tied to actionable finding IDs, and
   remains `not_sent`.
 - Live extraction requires an explicit flag, a local key, synthetic-only input,
-  a call/spend cap, and a cache miss. Identical in-flight misses coalesce;
-  different in-flight calls reserve spend before transport; an unlogged result
-  is never reusable. CI forces live AI off and receives no key.
+  a call/spend cap, and a cache miss. Cache identity covers every
+  request-affecting source detail; unique misses in a validated batch reserve
+  their call count and summed spend atomically; admitted batches execute in
+  order; an unlogged result is never reusable. CI forces live AI off and
+  receives no key.
+- Mixed-source intake derives the one-to-four source count on the server,
+  rejects duplicate IDs and file fields, bounds the multipart stream before form
+  parsing, validates every source before any provider call, and submits one
+  whole bundle for provider-level atomic admission.
 - The no-login workspace can demonstrate malformed-file and provider-refusal
   behavior through deterministic offline state controls. These controls never
   invoke the live route.
 
 ## Runtime paths
 
-| Path                | Provider       | Network                           | Purpose                               |
-| ------------------- | -------------- | --------------------------------- | ------------------------------------- |
-| One-click sample    | Committed mock | None                              | Canonical no-login demonstration      |
-| Offline evaluation  | Committed mock | None                              | Twenty measured synthetic fixtures    |
-| Optional live route | GPT-5.6        | OpenAI only after explicit opt-in | Separately authorized synthetic smoke |
+| Path                         | Provider       | Network                           | Purpose                                  |
+| ---------------------------- | -------------- | --------------------------------- | ---------------------------------------- |
+| One-click sample             | Committed mock | None                              | Canonical no-login demonstration         |
+| Private synthetic intake lab | Guarded route  | None unless explicitly enabled    | Mixed-source fictional workflow          |
+| Offline evaluation           | Committed mock | None                              | Twenty measured synthetic fixtures       |
+| Optional live routes         | GPT-5.6        | OpenAI only after explicit opt-in | Separately authorized synthetic analysis |
 
 There is no account, database, dealer integration, external sending, payment,
 credit, or persistent upload store.
@@ -92,8 +101,9 @@ credit, or persistent upload store.
 1. Zod schemas validate source documents, extractions, findings, snapshots,
    revisions, and drafts.
 2. Unit tests prove currency, hard gates, evidence references, exact canonical
-   outputs, cache reuse, concurrent single-flight and spend reservation,
-   refusal/malformed behavior, and evaluation metrics.
+   outputs, cache identity and reuse, atomic concurrent batch admission,
+   duplicate single-flight, reservation cancellation, refusal/malformed
+   behavior, and evaluation metrics.
 3. The Chromium journey proves the no-login initial-to-response loop,
    accessibility, keyboard behavior, and zero live-route requests.
 4. `npm run eval:check` detects stale measured results.

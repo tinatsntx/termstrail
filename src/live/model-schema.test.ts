@@ -32,16 +32,83 @@ describe("live Structured Outputs schema", () => {
       required: string[];
       properties: {
         claims: {
-          items: { additionalProperties: boolean; required: string[] };
+          items: {
+            anyOf: Array<{
+              additionalProperties: boolean;
+              required: string[];
+              properties: {
+                arithmeticRole: { enum: string[] };
+                field: { enum: string[] };
+                value: { pattern?: string; anyOf?: unknown[] };
+                amountCents: { type: string };
+              };
+            }>;
+          };
         };
       };
     };
 
     expect(schema.additionalProperties).toBe(false);
     expect(schema.required).toEqual(["claims", "clarificationPoints"]);
-    expect(schema.properties.claims.items.additionalProperties).toBe(false);
-    expect(schema.properties.claims.items.required).toContain("amountCents");
-    expect(schema.properties.claims.items.required).toContain("condition");
+    expect(schema.properties.claims.items.anyOf).toHaveLength(7);
+    for (const variant of schema.properties.claims.items.anyOf) {
+      expect(variant.additionalProperties).toBe(false);
+      expect(variant.required).toContain("amountCents");
+      expect(variant.required).toContain("condition");
+      expect(variant.properties.arithmeticRole.enum).toHaveLength(1);
+    }
+    expect(
+      schema.properties.claims.items.anyOf.filter(
+        (variant) => variant.properties.amountCents.type === "integer",
+      ),
+    ).toHaveLength(5);
+    for (const variant of schema.properties.claims.items.anyOf.filter(
+      (candidate) => candidate.properties.amountCents.type === "null",
+    )) {
+      expect(variant.properties.field.enum).not.toContain("monthly_payment");
+      expect(variant.properties.field.enum).not.toContain("down_payment");
+    }
+  });
+
+  it("requires arithmetic claims to provide a currency string and cents", () => {
+    expect(() =>
+      liveModelExtractionSchema.parse({
+        ...payload,
+        claims: [{ ...payload.claims[0], amountCents: null }],
+      }),
+    ).toThrow();
+    expect(() =>
+      liveModelExtractionSchema.parse({
+        ...payload,
+        claims: [{ ...payload.claims[0], value: 12_345 }],
+      }),
+    ).toThrow();
+  });
+
+  it("requires cents for monetary fields even when they are informational", () => {
+    const conditionalPayment = {
+      ...payload.claims[0],
+      field: "monthly_payment",
+      value: "$625",
+      amountCents: null,
+      polarity: "neutral",
+      arithmeticRole: "informational",
+      condition: "if approved",
+      unresolved: true,
+    };
+
+    expect(() =>
+      liveModelExtractionSchema.parse({
+        ...payload,
+        claims: [conditionalPayment],
+      }),
+    ).toThrow();
+    expect(() =>
+      liveModelExtractionSchema.parse({
+        ...payload,
+        claims: [{ ...conditionalPayment, amountCents: 62_500 }],
+      }),
+    ).not.toThrow();
   });
 
   it("materializes source-neutral model output into the canonical schema", () => {

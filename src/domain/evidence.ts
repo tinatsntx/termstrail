@@ -28,10 +28,17 @@ export function validateClaimSources(
       issues.push(
         `Claim ${claim.id} references unknown source ${claim.sourceId}.`,
       );
-    } else if (!source.content.includes(claim.excerpt)) {
+    } else if (
+      (source.kind === "text" || source.kind === "response") &&
+      !source.content.includes(claim.excerpt)
+    ) {
       issues.push(
         `Claim ${claim.id} excerpt is not present in source ${claim.sourceId}.`,
       );
+    } else if (source.kind === "image" && claim.locator.page !== undefined) {
+      issues.push(`Image claim ${claim.id} cannot include a page number.`);
+    } else if (source.kind === "pdf" && claim.locator.page === undefined) {
+      issues.push(`PDF claim ${claim.id} must include a 1-based page number.`);
     }
     if (claimIds.has(claim.id)) {
       issues.push(`Duplicate claim id ${claim.id}.`);

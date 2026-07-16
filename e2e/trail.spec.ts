@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { buildCanonicalDemo } from "../src/fixtures/canonical-demo";
+
 async function expectNoSeriousAccessibilityViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   expect(
@@ -20,9 +22,10 @@ async function expectNoSeriousAccessibilityViolations(page: Page) {
 test("a clarification response becomes an evidence-linked revised trail", async ({
   page,
 }) => {
+  const demo = await buildCanonicalDemo();
   const liveRequests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/api/live-extract")) {
+    if (new URL(request.url()).pathname.startsWith("/api/live-")) {
       liveRequests.push(request.url());
     }
   });
@@ -100,7 +103,7 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   ).toContainText("$2,220 is not itemized");
   await expect(
     revision.getByRole("group", { name: "New findings", exact: true }),
-  ).toContainText("$2,220 service contract is now itemized");
+  ).toContainText("$2,220 Ridgeway Vehicle Service Contract is now itemized");
   await expect(
     revision.getByRole("group", { name: "Changed findings", exact: true }),
   ).toContainText("$599 payment changed to $629");
@@ -139,7 +142,7 @@ test("a clarification response becomes an evidence-linked revised trail", async 
     navigator.clipboard.readText(),
   );
   expect(revisedDraft).toContain("APR");
-  expect(revisedDraft).toContain("vehicle service contract");
+  expect(revisedDraft).toMatch(/vehicle service contract/i);
   expect(revisedDraft).not.toContain("$0 difference");
   expect(liveRequests).toEqual([]);
 
@@ -168,7 +171,16 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   await expect(evaluation).toContainText("99.7%");
   await expect(evaluation).toContainText("97.44%");
   await expect(evaluation).toContainText("mock-misses-apr");
-  await expect(evaluation).toContainText("Live evaluation not run");
+  await expect(evaluation).toContainText("Recorded GPT-5.6 hero passed");
+  if (demo.evaluation.recordedLiveQualification.v3CorrectionCheck) {
+    await expect(evaluation).toContainText("v3 correction verified");
+    await expect(evaluation).toContainText("the broader suite was not resumed");
+  } else {
+    await expect(evaluation).not.toContainText("v3 correction verified");
+  }
+  await evaluation.getByText("Inspect recorded hero proof").click();
+  await expect(evaluation).toContainText("17 source-linked claims");
+  await expect(evaluation).toContainText("$2,220 unexplained");
   await expect(reportLink).toHaveAttribute("href", "/evaluation-results.json");
 
   await evaluation
@@ -197,4 +209,102 @@ test("a clarification response becomes an evidence-linked revised trail", async 
   await expect(
     page.getByRole("button", { name: "Add fictional dealer response" }),
   ).toBeVisible();
+});
+
+test("the private synthetic lab accepts a mixed fictional trail and projects evidence", async ({
+  page,
+}) => {
+  const demo = await buildCanonicalDemo();
+  const submittedBodies: string[] = [];
+  await page.route("**/api/live-trail", async (route) => {
+    submittedBodies.push(route.request().postData() ?? "");
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        trailId: "private-synthetic-lab",
+        sources: demo.response.sources,
+        sourceRuns: demo.response.sources.map((source, index) => ({
+          sourceId: source.id,
+          cacheHit: index < 2,
+          liveCallMade: index >= 2,
+          estimatedCostUsd: index >= 2 ? 0.01 : 0,
+        })),
+        snapshot: demo.response.snapshot,
+        clarificationDraft: demo.response.clarificationDraft,
+        previousSnapshot: demo.snapshot,
+        revision: demo.response.revision,
+        budget: {
+          callsMade: 2,
+          maxCalls: 4,
+          estimatedSpentUsd: 0.02,
+        },
+      }),
+    });
+  });
+
+  await page.goto("/synthetic-lab");
+  await expectNoSeriousAccessibilityViolations(page);
+  await expect(
+    page.getByRole("heading", {
+      name: "Test the trail with fictional documents.",
+    }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Add synthetic source" }).click();
+  await expect(page.getByLabel("Synthetic trail sources")).toContainText(
+    "fictional-message-1.txt",
+  );
+
+  await page.getByLabel("Source type").selectOption("image");
+  await page
+    .getByLabel("JPEG or PNG screenshot", { exact: true })
+    .setInputFiles({
+      name: "fictional-quote.png",
+      mimeType: "image/png",
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    });
+  await page.getByRole("button", { name: "Add synthetic source" }).click();
+
+  await page.getByLabel("Source type").selectOption("response");
+  await page
+    .getByLabel("Fictional text")
+    .fill(
+      "SYNTHETIC DEMONSTRATION — NOT A REAL OFFER\nThe fictional dealer supplied a revised written response.",
+    );
+  await page.getByRole("button", { name: "Add synthetic source" }).click();
+  await expect(page.getByText("3/4 sources")).toBeVisible();
+
+  await page.getByRole("checkbox").check();
+  await page
+    .getByLabel(/Type I_CONFIRM_SYNTHETIC_ONLY/)
+    .fill("I_CONFIRM_SYNTHETIC_ONLY");
+  await page.getByRole("button", { name: "Analyze synthetic trail" }).click();
+
+  const result = page.getByRole("region", {
+    name: "Evidence-linked trail result",
+  });
+  await expect(result).toContainText("93%");
+  await expect(result).toContainText("$34,710");
+  await expect(result).toContainText("Review required");
+  await expect(result).toContainText("Revision groups");
+  await expect(result).toContainText("Never-sent clarification");
+  await expect(result).toContainText("ridgeway-written-response.txt ·");
+  await expect(result).toContainText(
+    "Checked sources: ridgeway-advertisement.png",
+  );
+  await result
+    .getByRole("button", { name: "Copy clarification request" })
+    .click();
+  await expect(result.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(
+    page.evaluate(() => navigator.clipboard.readText()),
+  ).resolves.toContain("APR");
+
+  expect(submittedBodies).toHaveLength(1);
+  expect(submittedBodies[0]).toContain('"kind":"text"');
+  expect(submittedBodies[0]).toContain('"kind":"image"');
+  expect(submittedBodies[0]).toContain('"kind":"response"');
+  await expectNoSeriousAccessibilityViolations(page);
 });

@@ -15,6 +15,7 @@ Story:
 7. Inspect what resolved, what is new, what changed, and what remains
    unresolved.
 8. Copy the revised two-question draft for APR and service-contract optionality.
-9. Open the Evaluation drawer: show all twenty fixtures, the measured targets,
-   the visible `mock-misses-apr` failure, and the protected live-evaluation
-   state.
+9. Open the Evaluation drawer: show all twenty offline fixtures, the measured
+   targets, the visible `mock-misses-apr` failure, then expand the recorded
+   GPT-5.6 hero proof, its disclosed original suite stop, and the narrow
+   one-fixture v3 correction result.

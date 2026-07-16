@@ -3,3 +3,10 @@
 # Preserve the supplied product source of truth, including Markdown hard breaks.
 MASTER_GOAL_PROMPT.md text eol=lf
 vision.md text eol=lf whitespace=-blank-at-eol
+
+*.jpeg binary
+*.jpg binary
+*.mp4 binary
+*.pdf binary
+*.png binary
+*.wav binary

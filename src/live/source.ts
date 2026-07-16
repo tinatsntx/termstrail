@@ -60,14 +60,24 @@ function sha256(value: Uint8Array | string) {
 
 export function createExtractionCacheKey(identity: {
   sourceHash: string;
+  sourceName: string;
+  sourceKind: SourceDocument["kind"];
+  sourceMimeType: string;
+  locatorLabel: string;
   model: string;
+  maxOutputTokens: number;
   promptVersion: string;
   schemaVersion: string;
 }) {
   return sha256(
     JSON.stringify({
       sourceHash: identity.sourceHash,
+      sourceName: identity.sourceName,
+      sourceKind: identity.sourceKind,
+      sourceMimeType: identity.sourceMimeType,
+      locatorLabel: identity.locatorLabel,
       model: identity.model,
+      maxOutputTokens: identity.maxOutputTokens,
       promptVersion: identity.promptVersion,
       schemaVersion: identity.schemaVersion,
     }),

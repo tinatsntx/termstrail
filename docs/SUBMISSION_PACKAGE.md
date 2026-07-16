@@ -62,6 +62,14 @@ define sources, evidence claims, findings, snapshots, revisions, and
 clarification drafts. Integer-cent TypeScript owns all arithmetic, weighted
 coverage, hard gates, reference validation, and revision comparison.
 
+A separate private synthetic intake lab accepts one to four mixed fictional
+text, response, PDF, JPEG, or PNG sources. The server derives the actual source
+count, requires exact synthetic-only confirmation, rejects duplicate
+declarations, stream-bounds multipart bodies, validates the complete batch, and
+atomically admits every unique cache miss before projecting validated
+extractions into the same deterministic trail. The public-facing one-click
+sample remains offline and needs no upload or key.
+
 A provider interface separates interpretation from verification. The public
 sample and twenty-fixture evaluation use committed mock extractions. The bounded
 live adapter uses the OpenAI Responses API and GPT-5.6 Structured Outputs for
@@ -69,6 +77,24 @@ synthetic text, PDF, JPEG, and PNG input only after explicit local opt-in. It
 enforces file/page limits, source-reference validation, a source-hash session
 cache, zero retries, an output ceiling, and call/spend caps. CI hard-disables
 live AI and receives no API key.
+
+Secret-free request contracts preserve the exact GPT v2 instructions/schema, the
+narrow GPT v3 correction request, and the exact OpenAI Speech narration payload.
+Tests reconstruct the recorded v2 request bodies, the reviewed v3 request/code
+fingerprint, and the one-call voice input without contacting a provider.
+
+A protected three-request synthetic qualification returned `gpt-5.6-sol`. The
+corrected multimodal hero passed every schema, evidence, deterministic
+arithmetic, missing-fact, and advice-boundary gate. The next sparse dealer
+message exposed a cent-normalization miss, so the runner stopped before the
+remaining cases. TermsTrail preserves the passed hero as a clearly labeled
+recorded result and discloses the incomplete suite instead of presenting it as a
+full live evaluation.
+
+One later, separately authorized request reran only that failed fixture under
+prompt/schema v3. It returned `gpt-5.6-sol`, passed all six narrow correction
+gates, and cost an estimated $0.01952000. The broader live suite was not
+resumed, and no further provider request is authorized.
 
 Vitest covers the deterministic and provider boundaries. Playwright exercises
 the complete initial-to-response workflow, verifies zero live-route requests,
@@ -100,7 +126,11 @@ mock extraction, making the downstream failure visible in the measured scores.
 - Twenty measured synthetic fixtures meeting every stated offline target, with
   one known failure published.
 - A bounded, cached, fail-closed GPT-5.6 integration that cannot run in CI.
-- Reproducible local and private GitHub CI gates with 0 paid calls.
+- A source-linked recorded hero plus a narrowly verified v3 normalization
+  correction, with the incomplete broader live scope disclosed.
+- A guarded mixed-source synthetic intake workflow with server-derived limits
+  and end-to-end browser proof.
+- Reproducible local and private GitHub CI gates that make 0 paid calls.
 
 ### What we learned
 
@@ -112,9 +142,11 @@ arithmetic.
 
 ### What's next
 
-The immediate release steps are an explicitly authorized synthetic live smoke,
-public deployment, logged-out verification, ChatGPT Site publication, and final
-video upload. After Build Week, the same evidence-trail model could be tested on
+The private release steps are final source-fresh asset verification, clean-room
+CI proof, and companion Site synchronization. Public deployment, logged-out
+public verification, ChatGPT Site publication, video upload, repository
+visibility, Devpost changes, and feedback submission remain separately protected
+actions. After Build Week, the same evidence-trail model could be tested on
 other high-stakes purchases with fragmented written terms, without expanding
 this submission into a marketplace, finance product, or legal-analysis tool.
 
@@ -127,6 +159,7 @@ Outputs, `pdfjs-dist`, Vitest, Playwright, Axe, GitHub Actions, and Codex.
 
 - Architecture: `docs/ARCHITECTURE.md`
 - Evaluation: `docs/EVALUATION.md`
+- Narrow GPT v3 correction result: `evals/live/v3-correction-result.json`
 - Gallery: `docs/ASSET_MANIFEST.md`
 - Three-minute script: `docs/VIDEO_SCRIPT.md`
 - Release checklist: `docs/SUBMISSION_CHECKLIST.md`

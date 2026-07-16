@@ -19,20 +19,39 @@ export function buildClarificationDraft(
   const questionByFindingId: Record<string, string> = {
     "finding-missing-apr": "The APR used for the monthly payment illustration.",
     "finding-missing-term": "The number of monthly payments.",
-    "finding-missing-protection-optionality":
-      "Whether the Ridgeway Protection Package is optional and can be removed.",
-    "finding-missing-service-contract-optionality":
-      "Whether the vehicle service contract is optional and can be removed.",
-    "finding-missing-incentive-eligibility":
-      "Which eligibility conditions apply to the stated incentive.",
     "finding-missing-cash-separation":
       "Whether the written selling price is a cash price independent of financing.",
     "finding-missing-trade-separation":
       "Whether the written price is independent of any trade-in allowance or payoff.",
   };
+
+  function questionForFinding(finding: DealSnapshot["findings"][number]) {
+    const triggerClaimId = finding.triggerEvidence[0]?.claimId;
+    const subject = snapshot.evidenceClaims.find(
+      (claim) => claim.id === triggerClaimId,
+    );
+    if (finding.id.startsWith("finding-missing-protection-optionality")) {
+      return `Whether the ${subject?.label ?? "itemized dealer product"} is optional and can be removed.`;
+    }
+    if (finding.id.startsWith("finding-missing-service-contract-optionality")) {
+      return `Whether the ${subject?.label ?? "itemized service contract"} is optional and can be removed.`;
+    }
+    if (finding.id.startsWith("finding-missing-incentive-eligibility")) {
+      return `Which eligibility conditions apply to the ${subject?.label ?? "stated incentive"}.`;
+    }
+    if (finding.unresolvedCondition && finding.evidence[0]) {
+      const unresolvedClaim = snapshot.evidenceClaims.find(
+        (claim) => claim.id === finding.evidence[0]?.claimId,
+      );
+      if (unresolvedClaim) {
+        return `Please clarify the unresolved ${unresolvedClaim.label}.`;
+      }
+    }
+    return questionByFindingId[finding.id] ?? finding.title;
+  }
   const questions = actionable
     .filter((finding) => finding.unresolvedCondition)
-    .map((finding) => questionByFindingId[finding.id] ?? finding.title);
+    .map(questionForFinding);
 
   const messageParts = [
     `Hello, I’m reviewing the written terms for ${snapshot.reference}.`,
@@ -54,7 +73,9 @@ export function buildClarificationDraft(
     Math.abs(unexplained) > RECONCILIATION_TOLERANCE_CENTS
   ) {
     messageParts.push(
-      `Please provide an itemized explanation for the ${formatCurrency(Math.abs(unexplained))} difference between the stated ${formatCurrency(statedTotal)} out-the-door total and the ${formatCurrency(snapshot.calculation.calculatedTotalCents)} total supported by the listed items.`,
+      unexplained > 0
+        ? `Please provide an itemized explanation for the ${formatCurrency(Math.abs(unexplained))} difference between the stated ${formatCurrency(statedTotal)} out-the-door total and the ${formatCurrency(snapshot.calculation.calculatedTotalCents)} total supported by the listed items.`
+        : `Please provide a written explanation for why the ${formatCurrency(snapshot.calculation.calculatedTotalCents)} supported line-item total exceeds the stated ${formatCurrency(statedTotal)} out-the-door total by ${formatCurrency(Math.abs(unexplained))}.`,
     );
   } else if (statedTotal === null) {
     messageParts.push(

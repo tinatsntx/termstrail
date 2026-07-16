@@ -1,22 +1,20 @@
 import { NextResponse } from "next/server";
 
 import { sourceDocumentSchema } from "../../../domain/schema";
-import { MemoryLiveExtractionCache } from "../../../live/cache";
 import { loadLiveAiConfig, type LiveAiConfig } from "../../../live/config";
 import {
   asLiveExtractionError,
   LiveExtractionError,
   type LiveExtractionErrorCode,
 } from "../../../live/errors";
-import { OpenAIResponsesTransport } from "../../../live/openai-transport";
-import { JsonlLiveRunLog } from "../../../live/run-log";
+import { readMultipartFormDataWithinLimit } from "../../../live/multipart";
+import { getLiveExtractionProvider } from "../../../live/provider-factory";
 import { LIVE_SOURCE_LIMITS } from "../../../live/source";
 import { OpenAIExtractionProvider } from "../../../providers/openai-provider";
 
 export const runtime = "nodejs";
 
 const MAX_MULTIPART_BYTES = LIVE_SOURCE_LIMITS.pdfBytes + 256 * 1024;
-let provider: OpenAIExtractionProvider | undefined;
 
 type LiveRouteProvider = Pick<
   OpenAIExtractionProvider,
@@ -26,16 +24,6 @@ type LiveRouteProvider = Pick<
 interface LiveRouteDependencies {
   loadConfig(): LiveAiConfig;
   getProvider(config: LiveAiConfig): LiveRouteProvider;
-}
-
-function getProvider(config: LiveAiConfig) {
-  provider ??= new OpenAIExtractionProvider(
-    config,
-    new OpenAIResponsesTransport(config.apiKey),
-    new MemoryLiveExtractionCache(),
-    new JsonlLiveRunLog(config.runLogPath),
-  );
-  return provider;
 }
 
 function requiredText(form: FormData, field: string) {
@@ -165,19 +153,12 @@ function statusFor(code: LiveExtractionErrorCode) {
 export function createLiveExtractionPostHandler(
   dependencies: LiveRouteDependencies = {
     loadConfig: loadLiveAiConfig,
-    getProvider,
+    getProvider: getLiveExtractionProvider,
   },
 ) {
   return async function handleLiveExtraction(request: Request) {
     try {
       const config = dependencies.loadConfig();
-      const contentLength = Number(request.headers.get("content-length") ?? 0);
-      if (contentLength > MAX_MULTIPART_BYTES) {
-        throw new LiveExtractionError(
-          "source_too_large",
-          "The upload exceeds the maximum request size.",
-        );
-      }
       if (
         !request.headers.get("content-type")?.startsWith("multipart/form-data")
       ) {
@@ -187,7 +168,11 @@ export function createLiveExtractionPostHandler(
         );
       }
 
-      const form = await request.formData();
+      const form = await readMultipartFormDataWithinLimit(
+        request,
+        MAX_MULTIPART_BYTES,
+        "The upload exceeds the maximum request size.",
+      );
       const activeProvider = dependencies.getProvider(config);
       const outcome = await activeProvider.extractWithMetadata(
         await extractionRequest(form),

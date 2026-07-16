@@ -49,7 +49,7 @@ describe("live AI configuration", () => {
     expect(config).toMatchObject({
       model: "gpt-5.6",
       maxCalls: 1,
-      maxOutputTokens: 3_000,
+      maxOutputTokens: 2_500,
     });
     expect(config.maxUsd).toBeUndefined();
   });
@@ -73,5 +73,24 @@ describe("live AI configuration", () => {
         }),
       "invalid_live_config",
     );
+    expectCode(
+      () =>
+        loadLiveAiConfig({
+          TERMS_TRAIL_LIVE_AI: "1",
+          OPENAI_API_KEY: "local-test-key",
+          TERMS_TRAIL_MAX_OUTPUT_TOKENS: "255",
+        }),
+      "invalid_live_config",
+    );
+  });
+
+  it("allows a narrower output ceiling for a purpose-bounded request", () => {
+    expect(
+      loadLiveAiConfig({
+        TERMS_TRAIL_LIVE_AI: "1",
+        OPENAI_API_KEY: "local-test-key",
+        TERMS_TRAIL_MAX_OUTPUT_TOKENS: "512",
+      }).maxOutputTokens,
+    ).toBe(512);
   });
 });

@@ -1,6 +1,8 @@
 import { buildClarificationDraft } from "../domain/clarification";
 import { reconcileDeal } from "../domain/reconcile";
 import { buildTrailRevision } from "../domain/revision";
+import liveQualificationSummary from "../../evals/live/qualification-summary.json";
+import recordedLiveHero from "../../evals/live/recorded-hero-result.json";
 import committedEvaluationReport from "../../public/evaluation-results.json";
 import type {
   ClarificationDraft,
@@ -36,6 +38,14 @@ export interface CanonicalResponseDemo {
   groundTruth: typeof canonicalRevisedGroundTruth;
 }
 
+export interface RecordedV3CorrectionCheck {
+  status: "passed";
+  requestNumber: 4;
+  fixtureId: "vague-payment-message";
+  broaderLiveSuiteResumed: false;
+  resultPath: "evals/live/v3-correction-result.json";
+}
+
 export interface CanonicalDemo {
   sources: SourceDocument[];
   snapshot: DealSnapshot;
@@ -49,11 +59,69 @@ export interface CanonicalDemo {
     knownFailures: string[];
     limitations: string[];
     liveEvaluation: OfflineEvaluationReport["liveEvaluation"];
+    recordedLiveQualification: {
+      status: string;
+      requestCount: number;
+      cumulativeCostUsd: number;
+      additionalFailure: string;
+      v3CorrectionCheck?: RecordedV3CorrectionCheck;
+      hero: {
+        label: string;
+        model: string;
+        completedAtUtc: string;
+        claimCount: number;
+        gateCount: number;
+        estimatedCostUsd: number;
+        unexplainedCents: number;
+      };
+    };
   };
 }
 
 const evaluationReport =
   committedEvaluationReport as unknown as OfflineEvaluationReport;
+const qualificationSummary = liveQualificationSummary as {
+  status: string;
+  missionBoundary: { actualApiRequests: number };
+  estimatedCumulativeCostUsd: number;
+  requests: Array<{ fixtureId: string; knownFailure?: string }>;
+  v3CorrectionCheck?: {
+    status: string;
+    requestNumber: number;
+    fixtureId: string;
+    broaderLiveSuiteResumed: boolean;
+    resultPath: string;
+  };
+};
+const acceptedRecordedHero = recordedLiveHero as {
+  label: string;
+  run: {
+    returnedModel: string;
+    completedAtUtc: string;
+    estimatedCostUsd: number;
+  };
+  gates: Array<{ passed: boolean }>;
+  extraction: { claims: unknown[] };
+  snapshot: { calculation: { unexplainedCents: number } };
+};
+
+export function selectVerifiedV3CorrectionCheck(
+  input: typeof qualificationSummary.v3CorrectionCheck,
+): RecordedV3CorrectionCheck | undefined {
+  return input?.status === "passed" &&
+    input.requestNumber === 4 &&
+    input.fixtureId === "vague-payment-message" &&
+    input.broaderLiveSuiteResumed === false &&
+    input.resultPath === "evals/live/v3-correction-result.json"
+    ? {
+        status: "passed",
+        requestNumber: 4,
+        fixtureId: "vague-payment-message",
+        broaderLiveSuiteResumed: false,
+        resultPath: "evals/live/v3-correction-result.json",
+      }
+    : undefined;
+}
 
 export async function buildCanonicalResponseDemo(options: {
   previousSnapshot: DealSnapshot;
@@ -111,6 +179,29 @@ export async function buildCanonicalDemo(): Promise<CanonicalDemo> {
       knownFailures: evaluationReport.knownFailures,
       limitations: evaluationReport.limitations,
       liveEvaluation: evaluationReport.liveEvaluation,
+      recordedLiveQualification: {
+        status: qualificationSummary.status,
+        requestCount: qualificationSummary.missionBoundary.actualApiRequests,
+        cumulativeCostUsd: qualificationSummary.estimatedCumulativeCostUsd,
+        additionalFailure:
+          qualificationSummary.requests.find(
+            (request) => request.fixtureId === "vague-payment-message",
+          )?.knownFailure ?? "The representative suite stopped early.",
+        v3CorrectionCheck: selectVerifiedV3CorrectionCheck(
+          qualificationSummary.v3CorrectionCheck,
+        ),
+        hero: {
+          label: acceptedRecordedHero.label,
+          model: acceptedRecordedHero.run.returnedModel,
+          completedAtUtc: acceptedRecordedHero.run.completedAtUtc,
+          claimCount: acceptedRecordedHero.extraction.claims.length,
+          gateCount: acceptedRecordedHero.gates.filter((gate) => gate.passed)
+            .length,
+          estimatedCostUsd: acceptedRecordedHero.run.estimatedCostUsd,
+          unexplainedCents:
+            acceptedRecordedHero.snapshot.calculation.unexplainedCents,
+        },
+      },
     },
   };
 }

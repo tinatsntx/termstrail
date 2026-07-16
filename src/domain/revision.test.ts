@@ -11,6 +11,7 @@ import {
 } from "../fixtures/canonical-demo";
 import { canonicalResponseExtraction } from "../fixtures/canonical-response";
 import { MockExtractionProvider } from "../providers/mock-provider";
+import { sourceDocumentSchema, sourceExtractionSchema } from "./schema";
 import { reconcileDeal } from "./reconcile";
 import { buildTrailRevision } from "./revision";
 
@@ -118,5 +119,99 @@ describe("deterministic response revision", () => {
     expect(() => buildTrailRevision(snapshot, changed)).toThrow(
       "cannot remove or alter earlier evidence claim",
     );
+  });
+
+  it("replaces a fully restated worksheet instead of double-counting it", () => {
+    const worksheet = canonicalSources.find(
+      (source) => source.id === "source-demo-worksheet",
+    )!;
+    const worksheetExtraction = canonicalExtractions.find(
+      (extraction) => extraction.sourceId === worksheet.id,
+    )!;
+    const restatement = sourceDocumentSchema.parse({
+      ...worksheet,
+      id: "source-restated-worksheet",
+      name: "restated-worksheet.txt",
+      kind: "response",
+      mimeType: "text/plain",
+      locatorLabel: "Later restatement",
+    });
+    const restatedExtraction = sourceExtractionSchema.parse({
+      ...worksheetExtraction,
+      sourceId: restatement.id,
+      claims: worksheetExtraction.claims.map((claim) => ({
+        ...claim,
+        id: `${claim.id}-restated`,
+        sourceId: restatement.id,
+        locator: { label: "Later restatement" },
+      })),
+    });
+
+    const snapshot = reconcileDeal(
+      canonicalDeal,
+      [...canonicalSources, restatement],
+      [...canonicalExtractions, restatedExtraction],
+      { snapshotId: "snapshot-restated-worksheet" },
+    );
+
+    expect(snapshot.calculation.calculatedTotalCents).toBe(3_249_000);
+    expect(snapshot.calculation.unexplainedCents).toBe(222_000);
+    expect(
+      snapshot.findings.filter((finding) => finding.category === "changed"),
+    ).toHaveLength(0);
+  });
+
+  it("supersedes and reports a changed material component", () => {
+    const response = sourceDocumentSchema.parse({
+      id: "source-changed-fee",
+      name: "changed-fee.txt",
+      kind: "response",
+      mimeType: "text/plain",
+      locatorLabel: "Later response",
+      content: "Dealer documentation fee: $595",
+      synthetic: true,
+    });
+    const extraction = sourceExtractionSchema.parse({
+      sourceId: response.id,
+      providerMode: "mock",
+      model: "termstrail-mock-v1",
+      promptVersion: "offline-fixture-v1",
+      schemaVersion: "1.0.0",
+      claims: [
+        {
+          id: "claim-changed-dealer-fee",
+          sourceId: response.id,
+          field: "dealer_fee",
+          label: "Dealer documentation fee",
+          value: "$595",
+          amountCents: 59_500,
+          polarity: "charge",
+          arithmeticRole: "component_charge",
+          locator: { label: "Later response" },
+          excerpt: "Dealer documentation fee: $595",
+          confidence: 0.99,
+          unresolved: false,
+        },
+      ],
+      clarificationPoints: [],
+    });
+
+    const snapshot = reconcileDeal(
+      canonicalDeal,
+      [...canonicalSources, response],
+      [...canonicalExtractions, extraction],
+      { snapshotId: "snapshot-changed-fee" },
+    );
+
+    expect(snapshot.calculation.calculatedTotalCents).toBe(3_259_000);
+    expect(
+      snapshot.findings.find(
+        (finding) =>
+          finding.id === "finding-changed-dealer-fee-dealer-documentation-fee",
+      ),
+    ).toMatchObject({
+      category: "changed",
+      title: "Dealer documentation fee changed from $495 to $595",
+    });
   });
 });

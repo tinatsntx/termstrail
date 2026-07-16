@@ -112,7 +112,7 @@ async function main() {
     const liveRequests: string[] = [];
     const observeLiveRequests = (page: Page) => {
       page.on("request", (request) => {
-        if (request.url().includes("/api/live-extract")) {
+        if (new URL(request.url()).pathname.startsWith("/api/live-")) {
           liveRequests.push(request.url());
         }
       });
@@ -156,7 +156,13 @@ async function main() {
     await desktop
       .getByRole("button", { name: "Evaluation · 20 fixtures" })
       .click();
-    await desktop.getByRole("dialog").waitFor();
+    const desktopEvaluation = desktop.getByRole("dialog");
+    await desktopEvaluation.waitFor();
+    await desktopEvaluation.getByText("Inspect recorded hero proof").click();
+    await desktopEvaluation
+      .getByText("Recorded GPT-5.6 hero passed")
+      .scrollIntoViewIfNeeded();
+    await pause(500);
     await capture(desktop, "05-evaluation.png");
 
     const mobile = await browser.newPage({
