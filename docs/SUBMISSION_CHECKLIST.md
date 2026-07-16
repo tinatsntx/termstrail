@@ -50,8 +50,9 @@ are never treated as complete.
 - [x] Fresh-clone `npm ci` and `npm run ci` proof at M5 implementation commit
       `b1ea35b` (clean clone; 64 tests and the complete Chromium journey
       passed).
-- [ ] Run a final no-secret clean-room `npm ci` and full `npm run ci` on the
-      committed post-correction candidate, with live AI forced off.
+- [x] Final no-secret clean-room `npm ci` and full `npm run ci` passed at
+      committed post-correction candidate `69b0b1d`, with no `.env.local`, no
+      inherited OpenAI key, and live AI forced off.
 - [x] Latest historical private GitHub Offline CI proof at current remote
       `a9240fa`:
       [run 29444578404](https://github.com/tinatsntx/termstrail/actions/runs/29444578404)
