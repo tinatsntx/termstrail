@@ -6,6 +6,7 @@ import Link from "next/link";
 import { formatCurrency } from "@/domain/currency";
 import type { EvidenceLink, Finding } from "@/domain/schema";
 import type { CanonicalDemo } from "@/fixtures/canonical-demo";
+import { TermsTrailBrand } from "@/components/termstrail-brand";
 
 const STATUS_LABELS = {
   not_comparable_yet: "Not comparable yet",
@@ -184,7 +185,7 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
       <main className="landing-shell">
         <nav className="landing-nav" aria-label="TermsTrail">
           <a className="brand" href="#top" aria-label="TermsTrail home">
-            Terms<span>Trail</span>
+            <TermsTrailBrand />
           </a>
           <span className="mode-pill">
             <span aria-hidden="true" /> Offline synthetic mode
@@ -292,9 +293,10 @@ export function TrailWorkspace({ demo }: { demo: CanonicalDemo }) {
           <button
             className="brand brand-button"
             type="button"
+            aria-label="TermsTrail"
             onClick={resetDemo}
           >
-            Terms<span>Trail</span>
+            <TermsTrailBrand />
           </button>
           <span className="case-reference">{snapshot.reference}</span>
         </div>

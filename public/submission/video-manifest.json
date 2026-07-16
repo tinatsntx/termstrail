@@ -7,7 +7,7 @@
   "liveRouteRequests": 0,
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "value": "720352f5e4039c821241732361df36e380f3ee4464feb7393c891a0ca902df05",
+    "value": "fede9eee0acf8605a480b4425defc060ac88ebd1566a088be40cea44075253c2",
     "files": [
       ".nvmrc",
       "evals/live/fixtures/qualification-fixtures.json",
@@ -37,6 +37,7 @@
       "package-lock.json",
       "package.json",
       "public/evaluation-results.json",
+      "public/termstrail-logo-source.png",
       "requirements-live-fixtures.txt",
       "scripts/capture-submission.ts",
       "scripts/generate-live-qualification-fixtures.py",
@@ -51,11 +52,12 @@
       "src/app/api/live-trail/route.test.ts",
       "src/app/api/live-trail/route.ts",
       "src/app/globals.css",
-      "src/app/icon.svg",
+      "src/app/icon.png",
       "src/app/layout.tsx",
       "src/app/page.tsx",
       "src/app/synthetic-lab/page.tsx",
       "src/components/synthetic-intake-lab.tsx",
+      "src/components/termstrail-brand.tsx",
       "src/components/trail-workspace.tsx",
       "src/domain/clarification.test.ts",
       "src/domain/clarification.ts",
@@ -156,8 +158,8 @@
     "width": 1440,
     "height": 1000,
     "durationSeconds": 178,
-    "bytes": 8572906,
-    "sha256": "0e0c2734f08ee4bfabedcf4e0f106f3df4d307cbd284aace14b242f20378b252",
+    "bytes": 8112278,
+    "sha256": "c0e81695c50903a16a7cfe31d776c827b6c374a4302fcfb66125408a0ad05da9",
     "hasVideo": true,
     "hasAudio": true
   }

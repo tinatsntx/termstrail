@@ -8,6 +8,7 @@ const supplementalSourceFiles = [
   "package.json",
   "package-lock.json",
   "public/evaluation-results.json",
+  "public/termstrail-logo-source.png",
   "requirements-live-fixtures.txt",
   "scripts/capture-submission.ts",
   "scripts/generate-live-qualification-fixtures.py",

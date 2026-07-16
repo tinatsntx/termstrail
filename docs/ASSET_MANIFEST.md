@@ -18,7 +18,7 @@ UI, fixture, or build-configuration change makes the gallery stale until it is
 deliberately recaptured and inspected.
 
 The final private gallery and narrated video share source fingerprint
-`720352f5e4039c821241732361df36e380f3ee4464feb7393c891a0ca902df05`.
+`fede9eee0acf8605a480b4425defc060ac88ebd1566a088be40cea44075253c2`.
 
 | Asset                                        |        Size | Moment                       | Suggested caption                                                                                                              |
 | -------------------------------------------- | ----------: | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -55,8 +55,8 @@ of the same synthetic workflow and recorded-live proof at 1440 × 1000. It
 contains H.264 video and AAC mono **AI-generated narration** made with one
 separately authorized OpenAI Speech request using the pinned
 `gpt-4o-mini-tts-2025-12-15` model and `marin` voice; it is not a human voice or
-a public upload. The artifact is 8,572,906 bytes with SHA-256
-`0e0c2734f08ee4bfabedcf4e0f106f3df4d307cbd284aace14b242f20378b252`.
+a public upload. The artifact is 8,112,278 bytes with SHA-256
+`c0e81695c50903a16a7cfe31d776c827b6c374a4302fcfb66125408a0ad05da9`.
 
 The saved 149.056-second Speech response used a streaming WAV size placeholder,
 so the already-received audio was duration-checked and tempo-adjusted locally to
@@ -78,5 +78,6 @@ npm run voice:reapply -- --from-saved-response
 npm run video:check
 ```
 
-These PNGs and the private MP4 are safe to publish only after the user
-authorizes public submission actions and verifies the final public build.
+The synthetic PNG gallery may accompany the authorized public application. The
+private MP4 and its video manifest remain excluded from Render web-service
+builds and require separate user authorization before any public upload.

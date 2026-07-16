@@ -10,6 +10,7 @@ import type {
   SourceDocument,
   TrailRevision,
 } from "@/domain/schema";
+import { TermsTrailBrand } from "@/components/termstrail-brand";
 
 const CONFIRMATION = "I_CONFIRM_SYNTHETIC_ONLY";
 
@@ -211,8 +212,8 @@ export function SyntheticIntakeLab() {
   return (
     <main className="lab-shell">
       <header className="lab-header">
-        <Link className="brand" href="/">
-          Terms<span>Trail</span>
+        <Link className="brand" href="/" aria-label="TermsTrail home">
+          <TermsTrailBrand />
         </Link>
         <div>
           <span className="synthetic-badge">Private synthetic lab</span>

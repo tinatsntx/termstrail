@@ -41,6 +41,10 @@ describe("submission gallery source fingerprint", () => {
         writeFile(join(root, "package-lock.json"), "{}\n"),
         writeFile(join(root, "public", "evaluation-results.json"), "{}\n"),
         writeFile(
+          join(root, "public", "termstrail-logo-source.png"),
+          "synthetic logo bytes\n",
+        ),
+        writeFile(
           join(root, "requirements-live-fixtures.txt"),
           "Pillow==12.2.0\n",
         ),

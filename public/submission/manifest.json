@@ -6,7 +6,7 @@
   "liveRouteRequests": 0,
   "sourceFingerprint": {
     "algorithm": "sha256",
-    "value": "720352f5e4039c821241732361df36e380f3ee4464feb7393c891a0ca902df05",
+    "value": "fede9eee0acf8605a480b4425defc060ac88ebd1566a088be40cea44075253c2",
     "files": [
       ".nvmrc",
       "evals/live/fixtures/qualification-fixtures.json",
@@ -36,6 +36,7 @@
       "package-lock.json",
       "package.json",
       "public/evaluation-results.json",
+      "public/termstrail-logo-source.png",
       "requirements-live-fixtures.txt",
       "scripts/capture-submission.ts",
       "scripts/generate-live-qualification-fixtures.py",
@@ -50,11 +51,12 @@
       "src/app/api/live-trail/route.test.ts",
       "src/app/api/live-trail/route.ts",
       "src/app/globals.css",
-      "src/app/icon.svg",
+      "src/app/icon.png",
       "src/app/layout.tsx",
       "src/app/page.tsx",
       "src/app/synthetic-lab/page.tsx",
       "src/components/synthetic-intake-lab.tsx",
+      "src/components/termstrail-brand.tsx",
       "src/components/trail-workspace.tsx",
       "src/domain/clarification.test.ts",
       "src/domain/clarification.ts",
@@ -116,50 +118,50 @@
       "filename": "01-landing.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 270284,
-      "sha256": "8fc6ca335a239bf4a3439d533f5d79bd946f31a5495c6e4f3e7aef9e3f2d4937"
+      "bytes": 289212,
+      "sha256": "df7be0b50be3bb287e091cffb616b50529ad404f189faef9d294089076446b7f"
     },
     {
       "filename": "02-initial-trail.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 153845,
-      "sha256": "fb917db76bdca41926a37a1b877da83e20f6c3d1e8edc4518a0dc10c19225543"
+      "bytes": 163263,
+      "sha256": "55d7c812dc8404752e91f05177da62c31649c0a43e35d10115d87d613454cd90"
     },
     {
       "filename": "03-source-evidence.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 132510,
-      "sha256": "cf0a81da60a0161dbcbb4b7929556ca45e9f045e4e91f579f4cbd7a9285f0045"
+      "bytes": 133565,
+      "sha256": "36a36a97ad8b5f9d5df38cbf94cfb02dbde061004746430d1c79f854cf567f19"
     },
     {
       "filename": "04-revised-trail.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 157996,
-      "sha256": "312e185ddc5bdf2425fef843e739ca3b7f5e4aa77b673a57d22efbc5c746fec9"
+      "bytes": 167088,
+      "sha256": "3375c1d3f9fc4083e46a1cfc461faa7f6f3a53a464a7d98d6e76324f39ddeb2b"
     },
     {
       "filename": "05-evaluation.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 179825,
-      "sha256": "fc1fb700ec7664dbc4b61eac177c75c082b56f1bd1a05b51cbb0dcc3862eb069"
+      "bytes": 189879,
+      "sha256": "3834621ae9170029d9fa35472261f3eca7db4f7d4804c9614bb32df3b06b1db6"
     },
     {
       "filename": "06-mobile-sample.png",
       "width": 390,
       "height": 844,
-      "bytes": 44739,
-      "sha256": "e4a401683e5aabe9e97e173b56e51a33c76dc167b4042ce9a182288132560b37"
+      "bytes": 53240,
+      "sha256": "4523e1a56b5cc959fec6f553f6da9fe4b025c2c54d9559c0047ba83277bc1849"
     },
     {
       "filename": "07-mobile-evaluation.png",
       "width": 390,
       "height": 844,
-      "bytes": 37521,
-      "sha256": "36f293609a5e5b05fe47077264535e8379d41527cc92c29f3b24884dfc371e57"
+      "bytes": 37290,
+      "sha256": "f954875beb956ef4e18312aa21f7cf62d5ea146d499f5219a78a3e011b430e46"
     }
   ]
 }
